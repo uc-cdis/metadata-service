@@ -9,7 +9,7 @@ from mds.agg_mds.adapters import Gen3Adapter, get_metadata
 def test_get_metadata_mc2dp_files():
     mc2dp_files_response = """
     {
-        "MC-0C2123": {
+        "TS-1F34E0": {
           "_guid_type": "aggmds_metadata_entry",
           "gen3_discovery": {
             "race": "white",
@@ -17,46 +17,46 @@ def test_get_metadata_mc2dp_files():
               {
                 "name": "male",
                 "category": "biological_sex",
-                "data_source": "VPODC"
+                "data_source": "TSTDC"
               },
               {
                 "name": "lung, lower lobe cancer",
                 "category": "primary_disease",
-                "data_source": "VPODC"
+                "data_source": "TSTDC"
               },
               {
                 "name": "squamous cell carcinoma, nos",
                 "category": "cancer_type",
-                "data_source": "VPODC"
+                "data_source": "TSTDC"
               },
               {
                 "name": "no",
                 "category": "metastasis",
-                "data_source": "VPODC"
+                "data_source": "TSTDC"
               },
               {
                 "name": "white",
                 "category": "race",
-                "data_source": "VPODC"
+                "data_source": "TSTDC"
               },
               {
                 "name": "not hispanic or latino",
                 "category": "ethnicity",
-                "data_source": "VPODC"
+                "data_source": "TSTDC"
               },
               {
                 "name": "II",
                 "category": "cancer_stage",
-                "data_source": "VPODC"
+                "data_source": "TSTDC"
               },
               {
                 "name": "GRADE II",
                 "category": "cancer_grade",
-                "data_source": "VPODC"
+                "data_source": "TSTDC"
               },
               {
-                "name": "VA-PODR-COHORT-A",
-                "source": "VPODC",
+                "name": "TEST-COHORT-A",
+                "source": "TSTDC",
                 "category": "data_source_project"
               }
             ],
@@ -67,13 +67,13 @@ def test_get_metadata_mc2dp_files():
                 "file_data_size": 1211846784.0,
                 "file_data_type": "unaligned_reads_file",
                 "file_permission": "Controlled",
-                "mc2dp_global_id": "MC-0C2123",
-                "file_data_source": "VPODC",
-                "file_download_url": "https://vpodc.data-commons.org/files/dg.F738/beaa17b2-2321-4ed5-96bc-66a52c71fc0d",
-                "file_data_source_id": "AP-C5DU",
+                "mc2dp_global_id": "TS-1F34E0",
+                "file_data_source": "TSTDC",
+                "file_download_url": "https://test.data-commons.org/files/ts.F738/eeaa5234-2321-4ed5-96bc-66a52c71fc0d",
+                "file_data_source_id": "TS-DSPG",
                 "file_number_of_files": "1",
-                "file_unique_identifier": "dg.F738/beaa17b2-2321-4ed5-96bc-66a52c71fc0d",
-                "file_data_source_project": "VA-PODR-COHORT-A"
+                "file_unique_identifier": "ts.F738/eeaa5234-2321-4ed5-96bc-66a52c71fc0d",
+                "file_data_source_project": "TEST-COHORT-A"
               },
               {
                 "file_name": "C1077452144_1_R1.fastq.gz",
@@ -81,13 +81,13 @@ def test_get_metadata_mc2dp_files():
                 "file_data_size": 1182066994.0,
                 "file_data_type": "unaligned_reads_file",
                 "file_permission": "Controlled",
-                "mc2dp_global_id": "MC-0C2123",
-                "file_data_source": "VPODC",
-                "file_download_url": "https://vpodc.data-commons.org/files/dg.F738/2aa79e81-defd-409a-a1b8-aaa1bcde1688",
-                "file_data_source_id": "AP-C5DU",
+                "mc2dp_global_id": "TS-1F34E0",
+                "file_data_source": "TSTDC",
+                "file_download_url": "https://test.data-commons.org/files/ts.F738/b12afe6d-defd-409a-a1b8-aaa1bcde1688",
+                "file_data_source_id": "TS-DSPG",
                 "file_number_of_files": "1",
-                "file_unique_identifier": "dg.F738/2aa79e81-defd-409a-a1b8-aaa1bcde1688",
-                "file_data_source_project": "VA-PODR-COHORT-A"
+                "file_unique_identifier": "ts.F738/b12afe6d-defd-409a-a1b8-aaa1bcde1688",
+                "file_data_source_project": "TEST-COHORT-A"
               },
               {
                 "file_name": "C1077452144.jpg",
@@ -95,13 +95,13 @@ def test_get_metadata_mc2dp_files():
                 "file_data_size": 123439.0,
                 "file_data_type": "pathology_slide",
                 "file_permission": "Controlled",
-                "mc2dp_global_id": "MC-0C2123",
-                "file_data_source": "VPODC",
-                "file_download_url": "https://vpodc.data-commons.org/files/dg.F738/98e93d3d-790c-44d2-a166-e4a81c455fc2",
-                "file_data_source_id": "AP-C5DU",
+                "mc2dp_global_id": "TS-1F34E0",
+                "file_data_source": "TSTDC",
+                "file_download_url": "https://test.data-commons.org/files/ts.F738/98e93d3d-790c-44d2-a166-e4a81c455fc2",
+                "file_data_source_id": "TS-DSPG",
                 "file_number_of_files": "1",
-                "file_unique_identifier": "dg.F738/98e93d3d-790c-44d2-a166-e4a81c455fc2",
-                "file_data_source_project": "VA-PODR-COHORT-A"
+                "file_unique_identifier": "ts.F738/98e93d3d-790c-44d2-a166-e4a81c455fc2",
+                "file_data_source_project": "TEST-COHORT-A"
               },
               {
                 "file_name": "C1077452144_1.jpg",
@@ -109,13 +109,13 @@ def test_get_metadata_mc2dp_files():
                 "file_data_size": 2421356.0,
                 "file_data_type": "pathology_slide",
                 "file_permission": "Controlled",
-                "mc2dp_global_id": "MC-0C2123",
-                "file_data_source": "VPODC",
-                "file_download_url": "https://vpodc.data-commons.org/files/dg.F738/75be7922-03bd-455b-8010-38ca77c98041",
-                "file_data_source_id": "AP-C5DU",
+                "mc2dp_global_id": "TS-1F34E0",
+                "file_data_source": "TSTDC",
+                "file_download_url": "https://test.data-commons.org/files/ts.F738/75be7922-03bd-455b-8010-38ca77c98041",
+                "file_data_source_id": "TS-DSPG",
                 "file_number_of_files": "1",
-                "file_unique_identifier": "dg.F738/75be7922-03bd-455b-8010-38ca77c98041",
-                "file_data_source_project": "VA-PODR-COHORT-A"
+                "file_unique_identifier": "ts.F738/75be7922-03bd-455b-8010-38ca77c98041",
+                "file_data_source_project": "TEST-COHORT-A"
               }
             ],
             "ethnicity": "not hispanic or latino",
@@ -123,28 +123,28 @@ def test_get_metadata_mc2dp_files():
             "metabolite": null,
             "metastasis": "no",
             "cancer_type": "squamous cell carcinoma, nos",
-            "data_source": "VPODC",
+            "data_source": "TSTDC",
             "cancer_grade": "GRADE II",
             "cancer_stage": "II",
             "is_synthetic": null,
             "is_data_files": "True",
             "biological_sex": "male",
             "tumor_mutation": null,
-            "mc2dp_global_id": "MC-0C2123",
+            "mc2dp_global_id": "TS-1F34E0",
             "primary_disease": "lung, lower lobe cancer",
-            "data_source_project": "VA-PODR-COHORT-A",
+            "data_source_project": "TEST-COHORT-A",
             "values_of_exposures": null,
             "data_source_ids_array": [
               {
                 "id_type": "UCHICAGO",
-                "id_value": "AP-C5DU"
+                "id_value": "TS-DSPG"
               }
             ],
             "type_of_exposures_array": [],
-            "values_of_data_source_ids": "AP-C5DU"
+            "values_of_data_source_ids": "TS-DSPG"
           }
         },
-        "MC-0C36E1": {
+        "TS-E21D47": {
           "_guid_type": "aggmds_metadata_entry",
           "gen3_discovery": {
             "race": "white",
@@ -152,41 +152,41 @@ def test_get_metadata_mc2dp_files():
               {
                 "name": "male",
                 "category": "biological_sex",
-                "data_source": "VPODC"
+                "data_source": "TSTDC"
               },
               {
                 "name": "pituitary cancer",
                 "category": "primary_disease",
-                "data_source": "VPODC"
+                "data_source": "TSTDC"
               },
               {
                 "name": "pituitary adenoma, nos",
                 "category": "cancer_type",
-                "data_source": "VPODC"
+                "data_source": "TSTDC"
               },
               {
                 "name": "no",
                 "category": "metastasis",
-                "data_source": "VPODC"
+                "data_source": "TSTDC"
               },
               {
                 "name": "white",
                 "category": "race",
-                "data_source": "VPODC"
+                "data_source": "TSTDC"
               },
               {
                 "name": "not hispanic or latino",
                 "category": "ethnicity",
-                "data_source": "VPODC"
+                "data_source": "TSTDC"
               },
               {
                 "name": "UNKNOWN",
                 "category": "cancer_grade",
-                "data_source": "VPODC"
+                "data_source": "TSTDC"
               },
               {
-                "name": "VA-PODR-COHORT-A",
-                "source": "VPODC",
+                "name": "TEST-COHORT-A",
+                "source": "TSTDC",
                 "category": "data_source_project"
               }
             ],
@@ -197,13 +197,13 @@ def test_get_metadata_mc2dp_files():
                 "file_data_size": 524228.0,
                 "file_data_type": "pathology_slide",
                 "file_permission": "Controlled",
-                "mc2dp_global_id": "MC-0C36E1",
-                "file_data_source": "VPODC",
-                "file_download_url": "https://vpodc.data-commons.org/files/dg.F738/16c3586c-7f9e-4e21-b54f-9c4246001ba5",
+                "mc2dp_global_id": "TS-E21D47",
+                "file_data_source": "TSTDC",
+                "file_download_url": "https://test.data-commons.org/files/ts.F738/16c3586c-7f9e-4e21-b54f-9c4246001ba5",
                 "file_data_source_id": "AP-X39F",
                 "file_number_of_files": "1",
-                "file_unique_identifier": "dg.F738/16c3586c-7f9e-4e21-b54f-9c4246001ba5",
-                "file_data_source_project": "VA-PODR-COHORT-A"
+                "file_unique_identifier": "ts.F738/16c3586c-7f9e-4e21-b54f-9c4246001ba5",
+                "file_data_source_project": "TEST-COHORT-A"
               }
             ],
             "ethnicity": "not hispanic or latino",
@@ -211,16 +211,16 @@ def test_get_metadata_mc2dp_files():
             "metabolite": null,
             "metastasis": "no",
             "cancer_type": "pituitary adenoma, nos",
-            "data_source": "VPODC",
+            "data_source": "TSTDC",
             "cancer_grade": "UNKNOWN",
             "cancer_stage": null,
             "is_synthetic": null,
             "is_data_files": "True",
             "biological_sex": "male",
             "tumor_mutation": null,
-            "mc2dp_global_id": "MC-0C36E1",
+            "mc2dp_global_id": "TS-E21D47",
             "primary_disease": "pituitary cancer",
-            "data_source_project": "VA-PODR-COHORT-A",
+            "data_source_project": "TEST-COHORT-A",
             "values_of_exposures": null,
             "data_source_ids_array": [
               {
@@ -274,7 +274,7 @@ def test_get_metadata_mc2dp_files():
         filters=filters,
         mappings=field_mappings_files,
     ) == {
-        "dg.F738/beaa17b2-2321-4ed5-96bc-66a52c71fc0d": {
+        "ts.F738/eeaa5234-2321-4ed5-96bc-66a52c71fc0d": {
             "_guid_type": "discovery_metadata",
             "gen3_discovery": {
                 "file_name": "C1077452144_1_R2.fastq.gz",
@@ -282,16 +282,16 @@ def test_get_metadata_mc2dp_files():
                 "file_data_size": 1211846784.0,
                 "file_data_type": "unaligned_reads_file",
                 "file_permission": "Controlled",
-                "mc2dp_global_id": "MC-0C2123",
-                "file_data_source": "VPODC",
-                "file_download_url": "https://vpodc.data-commons.org/files/dg.F738/beaa17b2-2321-4ed5-96bc-66a52c71fc0d",
-                "file_data_source_id": "AP-C5DU",
+                "mc2dp_global_id": "TS-1F34E0",
+                "file_data_source": "TSTDC",
+                "file_download_url": "https://test.data-commons.org/files/ts.F738/eeaa5234-2321-4ed5-96bc-66a52c71fc0d",
+                "file_data_source_id": "TS-DSPG",
                 "file_number_of_files": "1",
-                "file_unique_identifier": "dg.F738/beaa17b2-2321-4ed5-96bc-66a52c71fc0d",
-                "file_data_source_project": "VA-PODR-COHORT-A",
+                "file_unique_identifier": "ts.F738/eeaa5234-2321-4ed5-96bc-66a52c71fc0d",
+                "file_data_source_project": "TEST-COHORT-A",
             },
         },
-        "dg.F738/2aa79e81-defd-409a-a1b8-aaa1bcde1688": {
+        "ts.F738/b12afe6d-defd-409a-a1b8-aaa1bcde1688": {
             "_guid_type": "discovery_metadata",
             "gen3_discovery": {
                 "file_name": "C1077452144_1_R1.fastq.gz",
@@ -299,16 +299,16 @@ def test_get_metadata_mc2dp_files():
                 "file_data_size": 1182066994.0,
                 "file_data_type": "unaligned_reads_file",
                 "file_permission": "Controlled",
-                "mc2dp_global_id": "MC-0C2123",
-                "file_data_source": "VPODC",
-                "file_download_url": "https://vpodc.data-commons.org/files/dg.F738/2aa79e81-defd-409a-a1b8-aaa1bcde1688",
-                "file_data_source_id": "AP-C5DU",
+                "mc2dp_global_id": "TS-1F34E0",
+                "file_data_source": "TSTDC",
+                "file_download_url": "https://test.data-commons.org/files/ts.F738/b12afe6d-defd-409a-a1b8-aaa1bcde1688",
+                "file_data_source_id": "TS-DSPG",
                 "file_number_of_files": "1",
-                "file_unique_identifier": "dg.F738/2aa79e81-defd-409a-a1b8-aaa1bcde1688",
-                "file_data_source_project": "VA-PODR-COHORT-A",
+                "file_unique_identifier": "ts.F738/b12afe6d-defd-409a-a1b8-aaa1bcde1688",
+                "file_data_source_project": "TEST-COHORT-A",
             },
         },
-        "dg.F738/98e93d3d-790c-44d2-a166-e4a81c455fc2": {
+        "ts.F738/98e93d3d-790c-44d2-a166-e4a81c455fc2": {
             "_guid_type": "discovery_metadata",
             "gen3_discovery": {
                 "file_name": "C1077452144.jpg",
@@ -316,16 +316,16 @@ def test_get_metadata_mc2dp_files():
                 "file_data_size": 123439.0,
                 "file_data_type": "pathology_slide",
                 "file_permission": "Controlled",
-                "mc2dp_global_id": "MC-0C2123",
-                "file_data_source": "VPODC",
-                "file_download_url": "https://vpodc.data-commons.org/files/dg.F738/98e93d3d-790c-44d2-a166-e4a81c455fc2",
-                "file_data_source_id": "AP-C5DU",
+                "mc2dp_global_id": "TS-1F34E0",
+                "file_data_source": "TSTDC",
+                "file_download_url": "https://test.data-commons.org/files/ts.F738/98e93d3d-790c-44d2-a166-e4a81c455fc2",
+                "file_data_source_id": "TS-DSPG",
                 "file_number_of_files": "1",
-                "file_unique_identifier": "dg.F738/98e93d3d-790c-44d2-a166-e4a81c455fc2",
-                "file_data_source_project": "VA-PODR-COHORT-A",
+                "file_unique_identifier": "ts.F738/98e93d3d-790c-44d2-a166-e4a81c455fc2",
+                "file_data_source_project": "TEST-COHORT-A",
             },
         },
-        "dg.F738/75be7922-03bd-455b-8010-38ca77c98041": {
+        "ts.F738/75be7922-03bd-455b-8010-38ca77c98041": {
             "_guid_type": "discovery_metadata",
             "gen3_discovery": {
                 "file_name": "C1077452144_1.jpg",
@@ -333,16 +333,16 @@ def test_get_metadata_mc2dp_files():
                 "file_data_size": 2421356.0,
                 "file_data_type": "pathology_slide",
                 "file_permission": "Controlled",
-                "mc2dp_global_id": "MC-0C2123",
-                "file_data_source": "VPODC",
-                "file_download_url": "https://vpodc.data-commons.org/files/dg.F738/75be7922-03bd-455b-8010-38ca77c98041",
-                "file_data_source_id": "AP-C5DU",
+                "mc2dp_global_id": "TS-1F34E0",
+                "file_data_source": "TSTDC",
+                "file_download_url": "https://test.data-commons.org/files/ts.F738/75be7922-03bd-455b-8010-38ca77c98041",
+                "file_data_source_id": "TS-DSPG",
                 "file_number_of_files": "1",
-                "file_unique_identifier": "dg.F738/75be7922-03bd-455b-8010-38ca77c98041",
-                "file_data_source_project": "VA-PODR-COHORT-A",
+                "file_unique_identifier": "ts.F738/75be7922-03bd-455b-8010-38ca77c98041",
+                "file_data_source_project": "TEST-COHORT-A",
             },
         },
-        "dg.F738/16c3586c-7f9e-4e21-b54f-9c4246001ba5": {
+        "ts.F738/16c3586c-7f9e-4e21-b54f-9c4246001ba5": {
             "_guid_type": "discovery_metadata",
             "gen3_discovery": {
                 "file_name": "C1169933484_1.jpg",
@@ -350,13 +350,13 @@ def test_get_metadata_mc2dp_files():
                 "file_data_size": 524228.0,
                 "file_data_type": "pathology_slide",
                 "file_permission": "Controlled",
-                "mc2dp_global_id": "MC-0C36E1",
-                "file_data_source": "VPODC",
-                "file_download_url": "https://vpodc.data-commons.org/files/dg.F738/16c3586c-7f9e-4e21-b54f-9c4246001ba5",
+                "mc2dp_global_id": "TS-E21D47",
+                "file_data_source": "TSTDC",
+                "file_download_url": "https://test.data-commons.org/files/ts.F738/16c3586c-7f9e-4e21-b54f-9c4246001ba5",
                 "file_data_source_id": "AP-X39F",
                 "file_number_of_files": "1",
-                "file_unique_identifier": "dg.F738/16c3586c-7f9e-4e21-b54f-9c4246001ba5",
-                "file_data_source_project": "VA-PODR-COHORT-A",
+                "file_unique_identifier": "ts.F738/16c3586c-7f9e-4e21-b54f-9c4246001ba5",
+                "file_data_source_project": "TEST-COHORT-A",
             },
         },
     }
