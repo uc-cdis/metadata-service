@@ -1,6 +1,6 @@
 from pathvalidate import ValidationError
 import pytest
-import respx
+from http_mock import httpx2_mock
 import httpx2
 from argparse import Namespace
 from mds.populate import (
@@ -142,7 +142,6 @@ async def test_populate_info():
 
 
 @pytest.mark.asyncio
-@respx.mock
 async def test_populate_drs_info():
     mock_adapter = AsyncMock(return_value={})
     patch("mds.agg_mds.adapters.get_metadata", mock_adapter)
@@ -180,7 +179,7 @@ async def test_populate_drs_info():
             },
         ]
 
-        respx.get("http://test/index/_dist").mock(
+        httpx2_mock.get("http://test/index/_dist").mock(
             return_value=httpx2.Response(
                 status_code=200,
                 json=json_data,
@@ -325,7 +324,6 @@ async def test_populate_config_to_temp_index():
         )
 
 
-@respx.mock
 @pytest.mark.asyncio
 async def test_populate_main():
     with patch("mds.config.USE_AGG_MDS", False):
@@ -366,7 +364,7 @@ async def test_populate_main():
         }
     }
 
-    respx.get(
+    httpx2_mock.get(
         "http://test/ok//mds/metadata?data=True&_guid_type=discovery_metadata&limit=1000&offset=0"
     ).mock(
         return_value=httpx2.Response(
@@ -410,7 +408,6 @@ async def test_populate_main():
     )
 
 
-@respx.mock
 @pytest.mark.asyncio
 async def test_populate_main_fail():
     patch("mds.config.USE_AGG_MDS", True).start()
@@ -457,7 +454,7 @@ async def test_populate_main_fail():
     )
     patch.object(datastore, "drop_all_non_temp_indexes", drop_all_indexes_mock).start()
 
-    respx.get(
+    httpx2_mock.get(
         "http://testfail/ok//mds/metadata?data=True&_guid_type=discovery_metadata&limit=1000&offset=0"
     ).mock(return_value=httpx2.Response(status_code=500))
     await main(
@@ -499,7 +496,7 @@ async def test_populate_main_fail():
     es = await datastore.init("test", 9200)
     assert (await es.get_all_metadata()) == existing_metadata
 
-    respx.get(
+    httpx2_mock.get(
         "http://test/ok//mds/metadata?data=True&_guid_type=discovery_metadata&limit=1000&offset=0"
     ).mock(
         return_value=httpx2.Response(

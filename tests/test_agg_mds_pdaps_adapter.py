@@ -1,4 +1,4 @@
-import respx
+from http_mock import httpx2_mock
 import httpx2
 import json
 
@@ -6,7 +6,6 @@ from mds.agg_mds.adapters import get_metadata
 from tenacity import RetryError, wait_none
 
 
-@respx.mock
 def test_get_metadata_pdaps():
     json_response = r"""{
   "monqcle_exists": false,
@@ -799,7 +798,7 @@ def test_get_metadata_pdaps():
 
     ## failed calls
 
-    respx.request(
+    httpx2_mock.request(
         "get",
         "http://test/ok/siteitem/laws-regulating-administration-of-naloxone/get_by_dataset?site_key=56e805b9d6c9e75c1ac8cb12",
     ).mock(
@@ -1619,7 +1618,7 @@ def test_get_metadata_pdaps():
 """
     )
 
-    respx.request(
+    httpx2_mock.request(
         "get",
         "http://test/err404/siteitem/laws-regulating-administration-of-naloxone/get_by_dataset?site_key=56e805b9d6c9e75c1ac8cb12",
     ).mock(
@@ -1658,7 +1657,7 @@ def test_get_metadata_pdaps():
 
         PDAPS.getRemoteDataAsJson.retry.wait = wait_none()
 
-        respx.get(
+        httpx2_mock.get(
             "http://test/timeouterror/siteitem/laws-regulating-administration-of-naloxone/get_by_dataset?site_key=56e805b9d6c9e75c1ac8cb12"
         ).mock(side_effect=httpx2.TimeoutException)
 

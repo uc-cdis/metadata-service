@@ -1,11 +1,10 @@
-import respx
+from http_mock import httpx2_mock
 import httpx2
 
 from mds.agg_mds.adapters import get_metadata
 from tenacity import RetryError, wait_none
 
 
-@respx.mock
 def test_get_metadata_icpsr():
     xml_response = """<?xml version="1.0" encoding="UTF-8"?>
     <OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
@@ -60,7 +59,7 @@ def test_get_metadata_icpsr():
         "study_metadata.minimal_info.alternative_study_name": "path:title",
     }
 
-    respx.get(
+    httpx2_mock.get(
         "http://test/ok?verb=GetRecord&metadataPrefix=oai_dc&identifier=6425"
     ).mock(
         return_value=httpx2.Response(
@@ -81,7 +80,7 @@ def test_get_metadata_icpsr():
         == {}
     )
 
-    respx.get(
+    httpx2_mock.get(
         "http://test/ok?verb=GetRecord&metadataPrefix=oai_dc&identifier=6425"
     ).mock(
         return_value=httpx2.Response(
@@ -208,7 +207,7 @@ def test_get_metadata_icpsr():
     }
 
     # test bad XML response
-    respx.get(
+    httpx2_mock.get(
         "http://test/ok?verb=GetRecord&metadataPrefix=oai_dc&identifier=64257"
     ).mock(
         return_value=httpx2.Response(
@@ -228,7 +227,9 @@ def test_get_metadata_icpsr():
         == {}
     )
 
-    respx.get("http://test/ok?verb=GetRecord&metadataPrefix=oai_dc&identifier=64").mock(
+    httpx2_mock.get(
+        "http://test/ok?verb=GetRecord&metadataPrefix=oai_dc&identifier=64"
+    ).mock(
         return_value=httpx2.Response(
             status_code=404,
             content="{}",
@@ -251,7 +252,7 @@ def test_get_metadata_icpsr():
 
         ISCPSRDublin.getRemoteDataAsJson.retry.wait = wait_none()
 
-        respx.get(
+        httpx2_mock.get(
             "http://test/timeouterror?verb=GetRecord&metadataPrefix=oai_dc&identifier=64"
         ).mock(side_effect=httpx2.TimeoutException)
 

@@ -1,11 +1,10 @@
-import respx
+from http_mock import httpx2_mock
 import httpx2
 
 from mds.agg_mds.adapters import get_metadata
 from tenacity import RetryError, wait_none
 
 
-@respx.mock
 def test_gen3_adapter():
     json_response = {
         "GSE63878": {
@@ -49,7 +48,7 @@ def test_gen3_adapter():
         "study_metadata.metadata_location.clinical_trials_study_ID": "path:other_metadata.clinical_trials_id",
     }
 
-    respx.get(
+    httpx2_mock.get(
         "http://test/ok/mds/metadata?data=True&_guid_type=discovery_metadata&limit=1000&offset=0"
     ).mock(
         return_value=httpx2.Response(
@@ -134,7 +133,7 @@ def test_gen3_adapter():
         }
     }
 
-    respx.get(
+    httpx2_mock.get(
         "http://test/ok/mds/metadata?data=True&_guid_type=discovery_metadata&limit=64&offset=0"
     ).mock(
         return_value=httpx2.Response(
@@ -190,7 +189,7 @@ def test_gen3_adapter():
         == expected
     )
 
-    respx.get(
+    httpx2_mock.get(
         "http://test/error/mds/metadata?data=True&_guid_type=discovery_metadata&limit=1000&offset=0"
     ).mock(
         return_value=httpx2.Response(
@@ -209,7 +208,7 @@ def test_gen3_adapter():
 
         Gen3Adapter.getRemoteDataAsJson.retry.wait = wait_none()
 
-        respx.get(
+        httpx2_mock.get(
             "http://test/timeouterror/mds/metadata?data=True&_guid_type=discovery_metadata&limit=1000&offset=0"
         ).mock(side_effect=httpx2.TimeoutException)
 

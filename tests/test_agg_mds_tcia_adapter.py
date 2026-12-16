@@ -1,10 +1,9 @@
-import respx
+from http_mock import httpx2_mock
 import httpx2
 
 from mds.agg_mds.adapters import get_metadata
 
 
-@respx.mock
 def test_get_metadata_tcia():
     tcia_response_study = """
     [
@@ -116,7 +115,7 @@ def test_get_metadata_tcia():
         "tags": [],
     }
 
-    respx.get("http://test/ok").mock(side_effect=httpx2.HTTPError)
+    httpx2_mock.get("http://test/ok").mock(side_effect=httpx2.HTTPError)
     assert (
         get_metadata(
             "tcia", "http://test/ok", filters=None, mappings=field_mappings_study
@@ -124,7 +123,7 @@ def test_get_metadata_tcia():
         == {}
     )
 
-    respx.get("http://test/ok").mock(side_effect=Exception)
+    httpx2_mock.get("http://test/ok").mock(side_effect=Exception)
     assert (
         get_metadata(
             "tcia", "http://test/ok", filters=None, mappings=field_mappings_study
@@ -132,7 +131,7 @@ def test_get_metadata_tcia():
         == {}
     )
 
-    respx.get(
+    httpx2_mock.get(
         "http://test/ok",
     ).mock(return_value=httpx2.Response(status_code=200, content=tcia_response_study))
 
@@ -173,7 +172,7 @@ def test_get_metadata_tcia():
         },
     }
 
-    respx.get(
+    httpx2_mock.get(
         "http://test/ok",
     ).mock(return_value=httpx2.Response(status_code=200, content=tcia_response_series))
 

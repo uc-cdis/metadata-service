@@ -3,10 +3,10 @@ import uuid
 
 import httpx2
 import pytest
-import respx
 
 from mds import config
 from conftest import TEST_ISSUER
+from http_mock import httpx2_mock
 
 
 def make_request(client, endpoint, token):
@@ -20,19 +20,18 @@ def make_request(client, endpoint, token):
 
     if endpoint == "upload":
         guid = str(uuid.uuid4())
-        with respx.mock(assert_all_called=False) as respx_mock:
-            authz_check_mock = respx_mock.post(
-                config.DATA_ACCESS_SERVICE_ENDPOINT.rstrip("/") + "/data/upload"
-            ).mock(
-                return_value=httpx2.Response(
-                    status_code=200, json={"guid": guid, "url": "https://signed.url"}
-                )
+        authz_check_mock = httpx2_mock.post(
+            config.DATA_ACCESS_SERVICE_ENDPOINT.rstrip("/") + "/data/upload"
+        ).mock(
+            return_value=httpx2.Response(
+                status_code=200, json={"guid": guid, "url": "https://signed.url"}
             )
-            data = {
-                "file_name": "test.txt",
-                "authz": {"version": 0, "resource_paths": ["/programs/DEV"]},
-            }
-            res = client.post("/objects/upload", json=data, headers=headers)
+        )
+        data = {
+            "file_name": "test.txt",
+            "authz": {"version": 0, "resource_paths": ["/programs/DEV"]},
+        }
+        res = client.post("/objects/upload", json=data, headers=headers)
         if res.status_code == 201:
             client.delete(f"/metadata/{guid}")
         return res, authz_check_mock

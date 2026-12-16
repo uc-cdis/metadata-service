@@ -1,10 +1,9 @@
-import respx
+from http_mock import httpx2_mock
 import httpx2
 
 from mds.agg_mds.adapters import get_metadata
 
 
-@respx.mock
 def test_get_metadata_icdc():
     json_response = r"""{
    "data":{
@@ -95,7 +94,7 @@ def test_get_metadata_icdc():
         "study_metadata.minimal_info.alternative_study_name": "path:clinical_study_name",
     }
 
-    respx.post("http://test/ok").mock(
+    httpx2_mock.post("http://test/ok").mock(
         return_value=httpx2.Response(status_code=200, content=json_response)
     )
 

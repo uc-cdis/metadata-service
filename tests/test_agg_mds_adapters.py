@@ -1,4 +1,4 @@
-import respx
+from http_mock import httpx2_mock
 from mds.agg_mds.adapters import (
     get_metadata,
     get_json_path_value,
@@ -34,7 +34,6 @@ def test_json_path():
     ]
 
 
-@respx.mock
 def test_drs_indexd():
     json_data = [
         {
@@ -67,7 +66,7 @@ def test_drs_indexd():
         },
     }
 
-    respx.get("http://test/index/_dist").mock(
+    httpx2_mock.get("http://test/index/_dist").mock(
         return_value=httpx2.Response(
             status_code=200,
             json=json_data,
@@ -82,7 +81,7 @@ def test_drs_indexd():
 
     assert results["cache"] == expected["cache"]
 
-    respx.get("http://test/index/_dist").mock(
+    httpx2_mock.get("http://test/index/_dist").mock(
         return_value=httpx2.Response(
             status_code=404,
             json=None,

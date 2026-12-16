@@ -1,10 +1,9 @@
-import respx
+from http_mock import httpx2_mock
 import httpx2
 
 from mds.agg_mds.adapters import get_metadata
 
 
-@respx.mock
 def test_get_metadata_pdc_subject():
     json_response = r"""
     {
@@ -261,7 +260,7 @@ def test_get_metadata_pdc_subject():
         "getAll": False,
     }
 
-    respx.post("http://test/ok").mock(
+    httpx2_mock.post("http://test/ok").mock(
         return_value=httpx2.Response(status_code=200, content=json_response)
     )
 
@@ -518,7 +517,7 @@ def test_get_metadata_pdc_subject():
     )
     assert actual_result == expected_result
 
-    respx.post(
+    httpx2_mock.post(
         "http://test/ok",
     ).mock(side_effect=httpx2.TimeoutException)
 
@@ -529,7 +528,7 @@ def test_get_metadata_pdc_subject():
         == {}
     )
 
-    respx.post("http://test/ok").mock(
+    httpx2_mock.post("http://test/ok").mock(
         side_effect=httpx2.HTTPError("This is a HTTP Error")
     )
 
@@ -540,7 +539,7 @@ def test_get_metadata_pdc_subject():
         == {}
     )
 
-    respx.post("http://test/ok").mock(side_effect=Exception)
+    httpx2_mock.post("http://test/ok").mock(side_effect=Exception)
 
     assert (
         get_metadata(

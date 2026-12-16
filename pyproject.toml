@@ -40,7 +40,6 @@ pytest = "^8.0"
 pytest-cov = "*"
 pyyaml = "*"
 requests = "^2.32"
-# respx 0.22 is the first version that supports httpx2 0.28
 nest-asyncio = "^1.5.1"
 deptry = "^0.23.1"
 pytest-asyncio = "^0.23.0"

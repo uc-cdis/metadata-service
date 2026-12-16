@@ -1,10 +1,9 @@
-import respx
+from http_mock import httpx2_mock
 import httpx2
 
 from mds.agg_mds.adapters import get_metadata
 
 
-@respx.mock
 def test_get_metadata_windbersubject():
     windber_response_subject = """
     [
@@ -58,7 +57,7 @@ def test_get_metadata_windbersubject():
         "chemicals_exposed_to": "path:chemicals_exposed_to",
     }
 
-    respx.get("http://test/ok").mock(side_effect=httpx2.HTTPError)
+    httpx2_mock.get("http://test/ok").mock(side_effect=httpx2.HTTPError)
     assert (
         get_metadata(
             "windbersubject",
@@ -69,7 +68,7 @@ def test_get_metadata_windbersubject():
         == {}
     )
 
-    respx.get("http://test/ok").mock(side_effect=Exception)
+    httpx2_mock.get("http://test/ok").mock(side_effect=Exception)
     assert (
         get_metadata(
             "windbersubject",
@@ -81,7 +80,7 @@ def test_get_metadata_windbersubject():
     )
 
     filters = {"size": 5}
-    respx.get(
+    httpx2_mock.get(
         "http://test/ok",
     ).mock(
         return_value=httpx2.Response(status_code=200, content=windber_response_subject)
