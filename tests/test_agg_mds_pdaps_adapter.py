@@ -798,8 +798,7 @@ def test_get_metadata_pdaps():
 
     ## failed calls
 
-    httpx2_mock.request(
-        "get",
+    httpx2_mock.get(
         "http://test/ok/siteitem/laws-regulating-administration-of-naloxone/get_by_dataset?site_key=56e805b9d6c9e75c1ac8cb12",
     ).mock(
         return_value=httpx2.Response(
@@ -1618,8 +1617,7 @@ def test_get_metadata_pdaps():
 """
     )
 
-    httpx2_mock.request(
-        "get",
+    httpx2_mock.get(
         "http://test/err404/siteitem/laws-regulating-administration-of-naloxone/get_by_dataset?site_key=56e805b9d6c9e75c1ac8cb12",
     ).mock(
         return_value=httpx2.Response(

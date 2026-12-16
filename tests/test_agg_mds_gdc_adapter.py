@@ -104,7 +104,7 @@ def test_get_metadata_gdc():
     )
 
     httpx2_mock.get("http://test/ok?expand=summary&from=0&size=1000").mock(
-        side_effect=httpx2.HTTPError
+        side_effect=httpx2.ConnectError
     )
 
     assert (

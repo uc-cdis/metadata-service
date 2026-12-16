@@ -115,7 +115,7 @@ def test_get_metadata_tcia():
         "tags": [],
     }
 
-    httpx2_mock.get("http://test/ok").mock(side_effect=httpx2.HTTPError)
+    httpx2_mock.get("http://test/ok").mock(side_effect=httpx2.ConnectError)
     assert (
         get_metadata(
             "tcia", "http://test/ok", filters=None, mappings=field_mappings_study

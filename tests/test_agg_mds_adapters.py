@@ -1,5 +1,6 @@
 from http_mock import httpx2_mock
 from mds.agg_mds.adapters import (
+    get_error_status_code,
     get_metadata,
     get_json_path_value,
     strip_email,
@@ -14,6 +15,20 @@ from mds.agg_mds.adapters import (
     strip_leading_double_underscore,
 )
 import httpx2
+
+
+def test_get_error_status_code():
+    """
+    Regression test: only HTTP status errors have a response; connection and timeout
+    errors must not cause an AttributeError.
+    """
+    request = httpx2.Request("GET", "http://test/ok")
+    assert get_error_status_code(httpx2.ConnectError("err", request=request)) == ""
+    assert get_error_status_code(httpx2.TimeoutException("err")) == ""
+    status_error = httpx2.HTTPStatusError(
+        "err", request=request, response=httpx2.Response(404, request=request)
+    )
+    assert get_error_status_code(status_error) == 404
 
 
 def test_filters_with_bad_entries():

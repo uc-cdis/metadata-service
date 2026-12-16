@@ -18,6 +18,14 @@ from tenacity import (
 from mds import logger
 
 
+def get_error_status_code(exc: httpx2.HTTPError):
+    """
+    Get the status code of the response attached to an HTTP error, or an empty string
+    if there is none.
+    """
+    return getattr(getattr(exc, "response", None), "status_code", "")
+
+
 def strip_email(text: str):
     if not isinstance(text, str):
         return text
@@ -420,7 +428,7 @@ class MPSAdapter(RemoteMetadataAdapter):
                     raise
                 except httpx2.HTTPError as exc:
                     logger.error(
-                        f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}. Skipping {id}"
+                        f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}. Skipping {id}"
                     )
                     break
                 except Exception as exc:
@@ -512,7 +520,7 @@ class ISCPSRDublin(RemoteMetadataAdapter):
                     raise
                 except httpx2.HTTPError as exc:
                     logger.error(
-                        f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}. Skipping {id}"
+                        f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}. Skipping {id}"
                     )
                 except ValueError as exc:
                     logger.error(
@@ -678,7 +686,7 @@ class ClinicalTrials(RemoteMetadataAdapter):
                 raise
             except httpx2.HTTPError as exc:
                 logger.error(
-                    f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
+                    f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
                 )
                 break  # need to break here as cannot be assured of leaving while loop
             except ValueError as exc:
@@ -795,7 +803,7 @@ class PDAPS(RemoteMetadataAdapter):
                 raise
             except httpx2.HTTPError as exc:
                 logger.error(
-                    f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}. Skipping {id}"
+                    f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}. Skipping {id}"
                 )
 
         return results
@@ -958,7 +966,7 @@ class HarvardDataverse(RemoteMetadataAdapter):
                 raise
             except httpx2.HTTPError as exc:
                 logger.error(
-                    f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
+                    f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
                 )
                 break  # need to break here as cannot be assured of leaving while loop
             except ValueError as exc:
@@ -1232,7 +1240,7 @@ class DRSIndexdAdapter(RemoteMetadataAdapter):
 
         except httpx2.HTTPError as exc:
             logger.error(
-                f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}."
+                f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}."
             )
 
         return results
@@ -1272,7 +1280,7 @@ class ICDCAdapter(RemoteMetadataAdapter):
             raise
         except httpx2.HTTPError as exc:
             logger.error(
-                f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}."
+                f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}."
             )
 
         return results
@@ -1370,7 +1378,7 @@ class GDCAdapter(RemoteMetadataAdapter):
                 raise
             except httpx2.HTTPError as exc:
                 logger.error(
-                    f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
+                    f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
                 )
                 break
             except Exception as exc:
@@ -1473,7 +1481,7 @@ class CIDCAdapter(RemoteMetadataAdapter):
             raise
         except httpx2.HTTPStatusError as exc:
             logger.error(
-                f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
+                f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
             )
         except Exception as exc:
             logger.error(
@@ -2406,7 +2414,7 @@ class TCIAAdapter(RemoteMetadataAdapter):
             raise
         except httpx2.HTTPError as exc:
             logger.error(
-                f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
+                f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
             )
         except Exception as exc:
             logger.error(
@@ -2501,7 +2509,7 @@ class WindberSubjectAdapter(RemoteMetadataAdapter):
             raise
         except httpx2.HTTPError as exc:
             logger.error(
-                f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
+                f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
             )
         except Exception as exc:
             logger.error(

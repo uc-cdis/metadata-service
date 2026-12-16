@@ -1041,7 +1041,7 @@ def test_get_metadata_clinicaltrials():
     ## test missing fields
 
     httpx2_mock.get(
-        "http://test/error404?expr=heart+attack+false&fmt=json&min_rnk=4&max_rnk=6"
+        "http://test/error404?expr=heart+attack+false&fmt=json&min_rnk=1&max_rnk=5"
     ).mock(
         return_value=httpx2.Response(
             status_code=404,

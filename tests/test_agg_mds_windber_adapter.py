@@ -57,7 +57,7 @@ def test_get_metadata_windbersubject():
         "chemicals_exposed_to": "path:chemicals_exposed_to",
     }
 
-    httpx2_mock.get("http://test/ok").mock(side_effect=httpx2.HTTPError)
+    httpx2_mock.get("http://test/ok").mock(side_effect=httpx2.ConnectError)
     assert (
         get_metadata(
             "windbersubject",
