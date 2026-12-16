@@ -1,5 +1,5 @@
 import respx
-import httpx
+import httpx2
 
 from mds.agg_mds.adapters import get_metadata
 from tenacity import RetryError, wait_none
@@ -52,7 +52,7 @@ def test_gen3_adapter():
     respx.get(
         "http://test/ok/mds/metadata?data=True&_guid_type=discovery_metadata&limit=1000&offset=0"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             json=json_response,
         )
@@ -137,7 +137,7 @@ def test_gen3_adapter():
     respx.get(
         "http://test/ok/mds/metadata?data=True&_guid_type=discovery_metadata&limit=64&offset=0"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             json=json_response,
         )
@@ -193,7 +193,7 @@ def test_gen3_adapter():
     respx.get(
         "http://test/error/mds/metadata?data=True&_guid_type=discovery_metadata&limit=1000&offset=0"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=404,
             json=json_response,
         )
@@ -211,7 +211,7 @@ def test_gen3_adapter():
 
         respx.get(
             "http://test/timeouterror/mds/metadata?data=True&_guid_type=discovery_metadata&limit=1000&offset=0"
-        ).mock(side_effect=httpx.TimeoutException)
+        ).mock(side_effect=httpx2.TimeoutException)
 
         get_metadata("gen3", "http://test/timeouterror/", None, field_mappings)
     except Exception as exc:

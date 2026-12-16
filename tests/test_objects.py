@@ -1,7 +1,7 @@
 import pytest
 
 from fastapi import HTTPException
-import httpx
+import httpx2
 import respx
 from starlette.status import (
     HTTP_201_CREATED,
@@ -515,7 +515,7 @@ def test_create_for_guid(client, valid_upload_file_patcher, data):
     indexd_blank_version_mocked_request = respx.post(
         f"{config.INDEXING_SERVICE_ENDPOINT}/index/blank/{indexd_did}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200, json=new_version_data or {"alias": "indexd_post_blank"}
         )
     )
@@ -524,7 +524,7 @@ def test_create_for_guid(client, valid_upload_file_patcher, data):
     indexd_get_mocked_request = respx.get(
         f"{config.INDEXING_SERVICE_ENDPOINT}/{guid_or_alias}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200, json=indexd_data or {"alias": "indexd_get"}
         )
     )
@@ -595,7 +595,7 @@ def test_create_for_guid_no_new_version_404(client, valid_upload_file_patcher):
     indexd_get_mocked_request = respx.get(
         f"{config.INDEXING_SERVICE_ENDPOINT}/{guid_or_alias}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200, json=indexd_data or {"alias": "indexd_get"}
         )
     )
@@ -603,7 +603,7 @@ def test_create_for_guid_no_new_version_404(client, valid_upload_file_patcher):
     indexd_blank_version_mocked_request = respx.post(
         f"{config.INDEXING_SERVICE_ENDPOINT}/index/blank/{indexd_did}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=404, json=new_version_data or {"alias": "indexd_post_blank"}
         )
     )
@@ -660,7 +660,7 @@ def test_create_for_guid_no_new_version_409(client, valid_upload_file_patcher):
     indexd_get_mocked_request = respx.get(
         f"{config.INDEXING_SERVICE_ENDPOINT}/{guid_or_alias}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200, json=indexd_data or {"alias": "indexd_get"}
         )
     )
@@ -668,7 +668,7 @@ def test_create_for_guid_no_new_version_409(client, valid_upload_file_patcher):
     indexd_blank_version_mocked_request = respx.post(
         f"{config.INDEXING_SERVICE_ENDPOINT}/index/blank/{indexd_did}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=409, json=new_version_data or {"alias": "indexd_post_blank"}
         )
     )
@@ -727,7 +727,7 @@ def test_create_for_guid_not_found(client, valid_upload_file_patcher):
     indexd_blank_version_mocked_request = respx.post(
         f"{config.INDEXING_SERVICE_ENDPOINT}/index/blank/{indexd_did}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200, json=new_version_data or {"alias": "indexd_post_blank"}
         )
     )
@@ -736,7 +736,7 @@ def test_create_for_guid_not_found(client, valid_upload_file_patcher):
     indexd_get_mocked_request = respx.get(
         f"{config.INDEXING_SERVICE_ENDPOINT}/{guid_or_alias}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=404, json=indexd_data or {"alias": "indexd_get"}
         )
     )
@@ -792,7 +792,7 @@ def test_create_for_guid_not_found_409(client, valid_upload_file_patcher):
     indexd_blank_version_mocked_request = respx.post(
         f"{config.INDEXING_SERVICE_ENDPOINT}/index/blank/{indexd_did}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200, json=new_version_data or {"alias": "indexd_post_blank"}
         )
     )
@@ -801,7 +801,7 @@ def test_create_for_guid_not_found_409(client, valid_upload_file_patcher):
     indexd_get_mocked_request = respx.get(
         f"{config.INDEXING_SERVICE_ENDPOINT}/{guid_or_alias}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=409, json=indexd_data or {"alias": "indexd_get"}
         )
     )
@@ -856,7 +856,7 @@ def test_create_for_guid_no_access_to_create_blank_version(
     indexd_blank_version_mocked_request = respx.post(
         f"{config.INDEXING_SERVICE_ENDPOINT}/index/blank/{indexd_did}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=403, json={"alias": "indexd_post_blank"}
         )
     )
@@ -865,7 +865,7 @@ def test_create_for_guid_no_access_to_create_blank_version(
     indexd_get_mocked_request = respx.get(
         f"{config.INDEXING_SERVICE_ENDPOINT}/{guid_or_alias}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200, json=indexd_data or {"alias": "indexd_get"}
         )
     )
@@ -931,7 +931,7 @@ def test_create_for_guid_no_access_to_upload(
     indexd_blank_version_mocked_request = respx.post(
         f"{config.INDEXING_SERVICE_ENDPOINT}/index/blank/{indexd_did}",
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200, json=new_version_data or {"alias": "indexd_post_blank"}
         )
     )
@@ -940,7 +940,7 @@ def test_create_for_guid_no_access_to_upload(
     indexd_get_mocked_request = respx.get(
         f"{config.INDEXING_SERVICE_ENDPOINT}/{guid_or_alias}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200, json=indexd_data or {"alias": "indexd_get"}
         )
     )
@@ -980,7 +980,7 @@ def test_get_object_in_indexd(client):
     indexd_data = {"did": indexd_did, "size": 42}
     indexd_get_mocked_request = respx.get(
         f"{config.INDEXING_SERVICE_ENDPOINT}/{guid_or_alias}"
-    ).mock(return_value=httpx.Response(status_code=200, json=indexd_data))
+    ).mock(return_value=httpx2.Response(status_code=200, json=indexd_data))
 
     # GET an object that exists in indexd but NOT in MDS
     get_object_url = f"/objects/{guid_or_alias}"
@@ -1016,7 +1016,7 @@ def test_get_object_not_in_indexd(client):
     # mock the request to indexd: GUID or alias NOT found in indexd
     indexd_url = f"{config.INDEXING_SERVICE_ENDPOINT}/{guid_or_alias}"
     indexd_get_mocked_request = respx.get(indexd_url).mock(
-        return_value=httpx.Response(status_code=404)
+        return_value=httpx2.Response(status_code=404)
     )
 
     # GET an object that exists in NEITHER indexd NOR MDS
@@ -1039,7 +1039,7 @@ def test_get_object_not_in_indexd(client):
         # mock the request to indexd: 500 error from indexd
         respx.clear()
         indexd_get_mocked_request = respx.get(indexd_url).mock(
-            return_value=httpx.Response(status_code=500)
+            return_value=httpx2.Response(status_code=500)
         )
 
         # GET an object that exists in MDS, even if indexd failed
@@ -1061,7 +1061,7 @@ def test_get_object_signed_download_url_for_data_access_200(
     """
     data_access_signed_download_get_request_mock = respx.get(
         download_endpoints["data_access"]
-    ).mock(return_value=httpx.Response(status_code=200, json={"url": signed_url_mock}))
+    ).mock(return_value=httpx2.Response(status_code=200, json={"url": signed_url_mock}))
 
     resp = client.get(download_endpoints["mds"])
     assert data_access_signed_download_get_request_mock.called
@@ -1081,7 +1081,7 @@ def test_get_object_signed_download_url_for_data_access_404(
     """
     data_access_signed_download_get_request_mock = respx.get(
         download_endpoints["data_access"]
-    ).mock(return_value=httpx.Response(status_code=404))
+    ).mock(return_value=httpx2.Response(status_code=404))
 
     resp = client.get(download_endpoints["mds"])
     assert data_access_signed_download_get_request_mock.called
@@ -1098,7 +1098,7 @@ def test_get_object_signed_download_url_for_data_access_401(
     """
     data_access_signed_download_get_request_mock = respx.get(
         download_endpoints["data_access"]
-    ).mock(return_value=httpx.Response(status_code=401))
+    ).mock(return_value=httpx2.Response(status_code=401))
 
     resp = client.get(download_endpoints["mds"])
     assert data_access_signed_download_get_request_mock.called
@@ -1115,7 +1115,7 @@ def test_get_object_signed_download_url_for_data_access_403(
     """
     data_access_signed_download_get_request_mock = respx.get(
         download_endpoints["data_access"]
-    ).mock(return_value=httpx.Response(status_code=403))
+    ).mock(return_value=httpx2.Response(status_code=403))
 
     resp = client.get(download_endpoints["mds"])
     assert data_access_signed_download_get_request_mock.called
@@ -1132,7 +1132,7 @@ def test_get_object_signed_download_url_for_data_access_500(
     """
     data_access_signed_download_get_request_mock = respx.get(
         download_endpoints["data_access"]
-    ).mock(return_value=httpx.Response(status_code=500))
+    ).mock(return_value=httpx2.Response(status_code=500))
 
     resp = client.get(download_endpoints["mds"])
     assert data_access_signed_download_get_request_mock.called
@@ -1152,7 +1152,7 @@ def test_get_object_latest_when_indexd_returns_different_guid_and_different_guid
     get_indexd_latest_request_mock = respx.get(
         latest_setup["indexd_latest_endpoint_with_oldest_guid"]
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             json=latest_setup["indexd_latest_record_data"],
         )
@@ -1180,7 +1180,7 @@ def test_get_object_latest_when_indexd_returns_same_guid_and_same_guid_in_mds(
     get_indexd_latest_request_mock = respx.get(
         latest_setup["indexd_latest_endpoint_with_oldest_guid"]
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200, json=latest_setup["indexd_oldest_record_data"]
         )
     )
@@ -1205,7 +1205,7 @@ def test_get_object_latest_when_indexd_returns_guid_not_in_mds(client, latest_se
     get_indexd_latest_request_mock = respx.get(
         latest_setup["indexd_latest_endpoint_with_oldest_guid"]
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200, json=latest_setup["indexd_non_mds_record_data"]
         )
     )
@@ -1230,7 +1230,7 @@ def test_get_object_latest_when_indexd_returns_404_but_guid_in_mds(
     """
     get_indexd_latest_request_mock = respx.get(
         latest_setup["indexd_latest_endpoint_with_oldest_guid"]
-    ).mock(return_value=httpx.Response(status_code=404))
+    ).mock(return_value=httpx2.Response(status_code=404))
 
     resp = client.get(latest_setup["mds_latest_endpoint_with_oldest_guid"])
     assert get_indexd_latest_request_mock.called
@@ -1252,7 +1252,7 @@ def test_get_object_latest_when_indexd_returns_500_but_guid_in_mds(
     """
     get_indexd_latest_request_mock = respx.get(
         latest_setup["indexd_latest_endpoint_with_oldest_guid"]
-    ).mock(return_value=httpx.Response(status_code=500))
+    ).mock(return_value=httpx2.Response(status_code=500))
 
     resp = client.get(latest_setup["mds_latest_endpoint_with_oldest_guid"])
     assert get_indexd_latest_request_mock.called
@@ -1274,7 +1274,7 @@ def test_get_object_latest_when_indexd_returns_404_and_guid_not_in_mds(
     """
     get_indexd_latest_request_mock = respx.get(
         latest_setup["indexd_latest_endpoint_with_non_mds_guid"]
-    ).mock(return_value=httpx.Response(status_code=404))
+    ).mock(return_value=httpx2.Response(status_code=404))
     resp = client.get(latest_setup["mds_latest_endpoint_with_non_mds_guid"])
     assert get_indexd_latest_request_mock.called
     assert resp.status_code == 404, resp.text
@@ -1299,7 +1299,7 @@ def test_delete_object_when_fence_returns_204(client, valid_upload_file_patcher)
 
     fence_delete_mock = respx.delete(
         f"{config.DATA_ACCESS_SERVICE_ENDPOINT}/data/{created_guid}"
-    ).mock(return_value=httpx.Response(status_code=204))
+    ).mock(return_value=httpx2.Response(status_code=204))
 
     delete_response = client.delete(f"/objects/{created_guid}?delete_file_locations")
     assert delete_response.status_code == 204
@@ -1328,7 +1328,7 @@ def test_delete_object_when_fence_returns_403(client, valid_upload_file_patcher)
     fence_delete_mock = respx.delete(
         f"{config.DATA_ACCESS_SERVICE_ENDPOINT}/data/{created_guid}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=403,
             json={"err": "mocked authentication error from fence"},
         )
@@ -1360,7 +1360,7 @@ def test_delete_object_when_fence_returns_500(client, valid_upload_file_patcher)
     fence_delete_mock = respx.delete(
         f"{config.DATA_ACCESS_SERVICE_ENDPOINT}/data/{created_guid}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=500,
             json={"err": "mocked internal server error from fence"},
         )
@@ -1394,7 +1394,7 @@ def test_delete_object_when_indexd_returns_204(client, valid_upload_file_patcher
     indexd_get_mock = respx.get(
         f"{config.INDEXING_SERVICE_ENDPOINT}/{created_guid}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             json={"did": created_guid, "rev": mock_rev},
         )
@@ -1403,7 +1403,7 @@ def test_delete_object_when_indexd_returns_204(client, valid_upload_file_patcher
     indexd_delete_mock = respx.delete(
         f"{config.INDEXING_SERVICE_ENDPOINT}/index/{created_guid}?rev={mock_rev}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=204,
         )
     )
@@ -1437,7 +1437,7 @@ def test_delete_object_when_indexd_returns_403(client, valid_upload_file_patcher
     indexd_get_mock = respx.get(
         f"{config.INDEXING_SERVICE_ENDPOINT}/{created_guid}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             json={"did": created_guid, "rev": mock_rev},
         )
@@ -1446,7 +1446,7 @@ def test_delete_object_when_indexd_returns_403(client, valid_upload_file_patcher
     indexd_delete_mock = respx.delete(
         f"{config.INDEXING_SERVICE_ENDPOINT}/index/{created_guid}?rev={mock_rev}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=403,
             json={"err": "mocked authentication error from indexd"},
         )
@@ -1480,7 +1480,7 @@ def test_delete_object_when_indexd_returns_500(client, valid_upload_file_patcher
     indexd_get_mock = respx.get(
         f"{config.INDEXING_SERVICE_ENDPOINT}/{created_guid}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             json={"did": created_guid, "rev": mock_rev},
         )
@@ -1489,7 +1489,7 @@ def test_delete_object_when_indexd_returns_500(client, valid_upload_file_patcher
     fence_delete_mock = respx.delete(
         f"{config.INDEXING_SERVICE_ENDPOINT}/index/{created_guid}?rev={mock_rev}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=500,
             json={"err": "mocked internal server error from indexd"},
         )

@@ -1,5 +1,5 @@
 import respx
-import httpx
+import httpx2
 
 from mds.agg_mds.adapters import get_metadata
 
@@ -96,7 +96,7 @@ def test_get_metadata_icdc():
     }
 
     respx.post("http://test/ok").mock(
-        return_value=httpx.Response(status_code=200, content=json_response)
+        return_value=httpx2.Response(status_code=200, content=json_response)
     )
 
     assert get_metadata(

@@ -1,4 +1,4 @@
-import httpx
+import httpx2
 import respx
 from tenacity import RetryError, wait_none
 from mds.agg_mds.mds import pull_mds
@@ -9,7 +9,7 @@ def test_pull_mds():
     mock_route1 = respx.get(
         "http://commons1/mds/metadata?data=True&_guid_type=discovery_metadata&limit=2&offset=0"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             json={
                 "commons1": {"gen3_discovery": {}},
@@ -20,7 +20,7 @@ def test_pull_mds():
     mock_route2 = respx.get(
         "http://commons1/mds/metadata?data=True&_guid_type=discovery_metadata&limit=2&offset=2"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             json={"commons3": {"gen3_discovery": {}}},
         )
@@ -39,7 +39,7 @@ def test_pull_mds():
     respx.get(
         "http://commons2/mds/metadata?data=True&_guid_type=discovery_metadata&limit=2&offset=0"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=403,
             json={},
         )
@@ -52,7 +52,7 @@ def test_pull_mds():
 
         respx.get(
             "http://commons3/mds/metadata?data=True&_guid_type=discovery_metadata&limit=2&offset=0"
-        ).mock(side_effect=httpx.TimeoutException)
+        ).mock(side_effect=httpx2.TimeoutException)
 
         pull_mds("http://commons3", "discovery_metadata", 2)
     except Exception as exc:

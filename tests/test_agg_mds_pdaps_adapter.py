@@ -1,5 +1,5 @@
 import respx
-import httpx
+import httpx2
 import json
 
 from mds.agg_mds.adapters import get_metadata
@@ -803,7 +803,7 @@ def test_get_metadata_pdaps():
         "get",
         "http://test/ok/siteitem/laws-regulating-administration-of-naloxone/get_by_dataset?site_key=56e805b9d6c9e75c1ac8cb12",
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             content=json_response,
         )
@@ -1623,7 +1623,7 @@ def test_get_metadata_pdaps():
         "get",
         "http://test/err404/siteitem/laws-regulating-administration-of-naloxone/get_by_dataset?site_key=56e805b9d6c9e75c1ac8cb12",
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=404,
             json={},
         )
@@ -1660,7 +1660,7 @@ def test_get_metadata_pdaps():
 
         respx.get(
             "http://test/timeouterror/siteitem/laws-regulating-administration-of-naloxone/get_by_dataset?site_key=56e805b9d6c9e75c1ac8cb12"
-        ).mock(side_effect=httpx.TimeoutException)
+        ).mock(side_effect=httpx2.TimeoutException)
 
         get_metadata(
             "pdaps",

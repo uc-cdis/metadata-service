@@ -2,7 +2,7 @@ import asyncio
 from contextlib import asynccontextmanager
 from urllib.parse import urlparse
 
-import httpx
+import httpx2
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from starlette.status import HTTP_500_INTERNAL_SERVER_ERROR
 
@@ -25,7 +25,7 @@ def get_app() -> FastAPI:
     )
     app.include_router(router)
     app.add_middleware(ClientDisconnectMiddleware)
-    app.async_client = httpx.AsyncClient()
+    app.async_client = httpx2.AsyncClient()
     load_modules(app)
 
     if not config.ALLOWED_ISSUERS:

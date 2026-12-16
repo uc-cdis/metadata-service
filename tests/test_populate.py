@@ -1,7 +1,7 @@
 from pathvalidate import ValidationError
 import pytest
 import respx
-import httpx
+import httpx2
 from argparse import Namespace
 from mds.populate import (
     parse_config_from_file,
@@ -181,7 +181,7 @@ async def test_populate_drs_info():
         ]
 
         respx.get("http://test/index/_dist").mock(
-            return_value=httpx.Response(
+            return_value=httpx2.Response(
                 status_code=200,
                 json=json_data,
             )
@@ -369,7 +369,7 @@ async def test_populate_main():
     respx.get(
         "http://test/ok//mds/metadata?data=True&_guid_type=discovery_metadata&limit=1000&offset=0"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             json=json_response,
         )
@@ -459,7 +459,7 @@ async def test_populate_main_fail():
 
     respx.get(
         "http://testfail/ok//mds/metadata?data=True&_guid_type=discovery_metadata&limit=1000&offset=0"
-    ).mock(return_value=httpx.Response(status_code=500))
+    ).mock(return_value=httpx2.Response(status_code=500))
     await main(
         Commons(
             configuration=Config(
@@ -502,7 +502,7 @@ async def test_populate_main_fail():
     respx.get(
         "http://test/ok//mds/metadata?data=True&_guid_type=discovery_metadata&limit=1000&offset=0"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             json=existing_metadata,
         )

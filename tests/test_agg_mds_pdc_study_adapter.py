@@ -1,5 +1,5 @@
 import respx
-import httpx
+import httpx2
 
 from mds.agg_mds.adapters import get_metadata
 
@@ -249,7 +249,7 @@ def test_get_metadata_pdc_study():
     respx.post(
         "http://test/ok",
         json={"query": query, "variables": variables},
-    ).mock(return_value=httpx.Response(status_code=200, content=json_response))
+    ).mock(return_value=httpx2.Response(status_code=200, content=json_response))
 
     filters = {"size": 5}
 
@@ -411,7 +411,7 @@ def test_get_metadata_pdc_study():
     respx.post(
         "http://test/ok",
         json={"query": query, "variables": variables},
-    ).mock(side_effect=httpx.TimeoutException)
+    ).mock(side_effect=httpx2.TimeoutException)
 
     assert (
         get_metadata(
@@ -423,7 +423,7 @@ def test_get_metadata_pdc_study():
     respx.post(
         "http://test/ok",
         json={"query": query, "variables": variables},
-    ).mock(side_effect=httpx.HTTPError("This is a HTTP Error"))
+    ).mock(side_effect=httpx2.HTTPError("This is a HTTP Error"))
 
     assert (
         get_metadata(

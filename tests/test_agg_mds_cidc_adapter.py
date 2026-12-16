@@ -1,5 +1,5 @@
 import respx
-import httpx
+import httpx2
 
 from mds.agg_mds.adapters import get_metadata
 
@@ -99,13 +99,13 @@ def test_get_metadata_cidc():
         },
     }
 
-    respx.get("http://test/ok").mock(side_effect=httpx.TimeoutException)
+    respx.get("http://test/ok").mock(side_effect=httpx2.TimeoutException)
     assert (
         get_metadata("cidc", "http://test/ok", filters=None, mappings=field_mappings)
         == {}
     )
 
-    respx.get("http://test/ok").mock(side_effect=httpx.HTTPError)
+    respx.get("http://test/ok").mock(side_effect=httpx2.HTTPError)
     assert (
         get_metadata("cidc", "http://test/ok", filters=None, mappings=field_mappings)
         == {}
@@ -118,7 +118,7 @@ def test_get_metadata_cidc():
     )
 
     respx.get("http://test/ok").mock(
-        return_value=httpx.Response(status_code=200, content=json_response)
+        return_value=httpx2.Response(status_code=200, content=json_response)
     )
     assert get_metadata("cidc", None, filters=None, mappings=field_mappings) == {}
 

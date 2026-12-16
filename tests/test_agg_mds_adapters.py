@@ -13,7 +13,7 @@ from mds.agg_mds.adapters import (
     uppercase,
     strip_leading_double_underscore,
 )
-import httpx
+import httpx2
 
 
 def test_filters_with_bad_entries():
@@ -68,7 +68,7 @@ def test_drs_indexd():
     }
 
     respx.get("http://test/index/_dist").mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             json=json_data,
         )
@@ -83,7 +83,7 @@ def test_drs_indexd():
     assert results["cache"] == expected["cache"]
 
     respx.get("http://test/index/_dist").mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=404,
             json=None,
         )

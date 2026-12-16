@@ -1,5 +1,5 @@
 import respx
-import httpx
+import httpx2
 
 from mds.agg_mds.adapters import get_metadata
 
@@ -96,7 +96,7 @@ def test_get_metadata_gdc():
 
     filters = {"size": 1000}
     respx.get("http://test/ok?expand=summary&from=0&size=1000").mock(
-        side_effect=httpx.TimeoutException
+        side_effect=httpx2.TimeoutException
     )
 
     assert (
@@ -105,7 +105,7 @@ def test_get_metadata_gdc():
     )
 
     respx.get("http://test/ok?expand=summary&from=0&size=1000").mock(
-        side_effect=httpx.HTTPError
+        side_effect=httpx2.HTTPError
     )
 
     assert (
@@ -123,7 +123,7 @@ def test_get_metadata_gdc():
     )
 
     respx.get("http://test/ok?expand=summary&from=0&size=1000").mock(
-        return_value=httpx.Response(status_code=200, content=json_response)
+        return_value=httpx2.Response(status_code=200, content=json_response)
     )
 
     assert get_metadata("gdc", None, filters=filters, mappings=field_mappings) == {}

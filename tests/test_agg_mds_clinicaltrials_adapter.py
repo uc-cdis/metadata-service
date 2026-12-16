@@ -1,5 +1,5 @@
 import respx
-import httpx
+import httpx2
 
 from mds.agg_mds.adapters import get_metadata
 from tenacity import RetryError, wait_none
@@ -373,7 +373,7 @@ def test_get_metadata_clinicaltrials():
     item_values = {"NCT01874691": {"__manifest": {"filename": "foo.zip "}}}
 
     respx.get("http://test/ok?expr=heart+attack&fmt=json&min_rnk=1&max_rnk=1").mock(
-        return_value=httpx.Response(status_code=200, content=json_response)
+        return_value=httpx2.Response(status_code=200, content=json_response)
     )
 
     assert get_metadata("clinicaltrials", "http://test/ok", filters=None) == {}
@@ -858,14 +858,14 @@ def test_get_metadata_clinicaltrials():
     }"""
 
     respx.get("http://test/ok?expr=heart+attack&fmt=json&min_rnk=1&max_rnk=3").mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             content=json_response1,
         )
     )
 
     respx.get("http://test/ok?expr=heart+attack&fmt=json&min_rnk=4&max_rnk=6").mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             content=json_response2,
         )
@@ -1040,7 +1040,7 @@ def test_get_metadata_clinicaltrials():
     respx.get(
         "http://test/error404?expr=heart+attack+false&fmt=json&min_rnk=4&max_rnk=6"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=404,
             content="{}",
         )
@@ -1061,7 +1061,7 @@ def test_get_metadata_clinicaltrials():
 
     respx.get(
         "http://test/ok?expr=should+error+bad+field&fmt=json&min_rnk=1&max_rnk=1"
-    ).mock(return_value=httpx.Response(status_code=200, content=json_response3))
+    ).mock(return_value=httpx2.Response(status_code=200, content=json_response3))
 
     assert (
         get_metadata(
@@ -1082,7 +1082,7 @@ def test_get_metadata_clinicaltrials():
 
         respx.get(
             "http://test/ok?expr=should+error+timeout&fmt=json&min_rnk=1&max_rnk=1"
-        ).mock(side_effect=httpx.TimeoutException)
+        ).mock(side_effect=httpx2.TimeoutException)
 
         get_metadata(
             "clinicaltrials",
@@ -1097,7 +1097,7 @@ def test_get_metadata_clinicaltrials():
 
     respx.get(
         "http://test/ok?expr=should+error+timeout&fmt=json&min_rnk=1&max_rnk=1"
-    ).mock(side_effect=httpx.TimeoutException("This is a HTTP Error"))
+    ).mock(side_effect=httpx2.TimeoutException("This is a HTTP Error"))
 
     assert (
         get_metadata(

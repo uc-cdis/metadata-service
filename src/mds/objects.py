@@ -5,7 +5,7 @@ from authutils.token.fastapi import access_token
 from sqlalchemy.exc import IntegrityError
 from fastapi import HTTPException, APIRouter, Security, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-import httpx
+import httpx2
 from urllib.parse import urljoin
 from pydantic import BaseModel
 from starlette.requests import Request
@@ -217,7 +217,7 @@ async def create_object_for_id(
         # if the object is found in indexd, we can proceed
         indexd_record = response.json()
         indexd_did = indexd_record["did"]
-    except httpx.HTTPError as err:
+    except httpx2.HTTPError as err:
         logger.debug(err)
         if err.response and err.response.status_code == 404:
             msg = f"Could not find GUID or alias '{guid}' in indexd"
@@ -308,7 +308,7 @@ async def get_object_signed_download_url(
         )
         response.raise_for_status()
         signed_download_url = response.json().get("url")
-    except httpx.HTTPError as err:
+    except httpx2.HTTPError as err:
         msg = f"Unable to get signed download url from data access service for GUID or alias '{guid}'"
         logger.error(f"{msg}\nException:\n{err}", exc_info=True)
         if err.response:
@@ -367,7 +367,7 @@ async def get_object_latest(
         # if the object is found in indexd, use the indexd did as MDS key
         indexd_record = response.json()
         mds_key = indexd_record["did"]
-    except httpx.HTTPError as err:
+    except httpx2.HTTPError as err:
         logger.debug(err)
         if err.response and err.response.status_code == 404:
             logger.debug(f"Could not find latest record for GUID '{guid}' in indexd")
@@ -418,7 +418,7 @@ async def get_object(
         # if the object is found in indexd, use the indexd did as MDS key
         indexd_record = response.json()
         mds_key = indexd_record["did"]
-    except httpx.HTTPError as err:
+    except httpx2.HTTPError as err:
         logger.debug(err)
         if err.response and err.response.status_code == 404:
             logger.debug(f"Could not find GUID or alias '{guid}' in indexd")
@@ -489,7 +489,7 @@ async def delete_object(
                 indexd_endpoint, params={"rev": rev}, headers=headers
             )
         response.raise_for_status()
-    except httpx.HTTPError as err:
+    except httpx2.HTTPError as err:
         logger.debug(err)
         # Recreate data in metadata table in case of any exception
         if deleted_record:
@@ -556,7 +556,7 @@ async def _create_aliases_for_record(
             endpoint, json=aliases_data, headers=headers
         )
         response.raise_for_status()
-    except httpx.HTTPError as err:
+    except httpx2.HTTPError as err:
         # check if user has permission for resources specified
         if err.response and err.response.status_code in (401, 403):
             logger.error(
@@ -612,7 +612,7 @@ async def _create_blank_version(
 
         indexd_record = response.json()
         new_version_did = indexd_record["did"]
-    except httpx.HTTPError as err:
+    except httpx2.HTTPError as err:
         # check if user has permission for resources specified
         if err.response and err.response.status_code in (401, 403):
             logger.error(
@@ -663,7 +663,7 @@ async def _create_blank_record_and_url(
         response.raise_for_status()
         blank_guid = response.json().get("guid")
         signed_upload_url = response.json().get("url")
-    except httpx.HTTPError as err:
+    except httpx2.HTTPError as err:
         logger.debug(err)
         # check if user has permission for resources specified
         if err.response and err.response.status_code in (401, 403):
@@ -699,7 +699,7 @@ async def _create_url_for_blank_record(guid: str, auth_header: str, request: Req
         logger.debug(response)
         response.raise_for_status()
         signed_upload_url = response.json().get("url")
-    except httpx.HTTPError as err:
+    except httpx2.HTTPError as err:
         logger.debug(err)
         # check if user has permission for resources specified
         if err.response and err.response.status_code in (401, 403):

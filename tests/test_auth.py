@@ -1,7 +1,7 @@
 import time
 import uuid
 
-import httpx
+import httpx2
 import pytest
 import respx
 
@@ -24,7 +24,7 @@ def make_request(client, endpoint, token):
             authz_check_mock = respx_mock.post(
                 config.DATA_ACCESS_SERVICE_ENDPOINT.rstrip("/") + "/data/upload"
             ).mock(
-                return_value=httpx.Response(
+                return_value=httpx2.Response(
                     status_code=200, json={"guid": guid, "url": "https://signed.url"}
                 )
             )

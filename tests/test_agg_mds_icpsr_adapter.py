@@ -1,5 +1,5 @@
 import respx
-import httpx
+import httpx2
 
 from mds.agg_mds.adapters import get_metadata
 from tenacity import RetryError, wait_none
@@ -63,7 +63,7 @@ def test_get_metadata_icpsr():
     respx.get(
         "http://test/ok?verb=GetRecord&metadataPrefix=oai_dc&identifier=6425"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             json=xml_response,
         )
@@ -84,7 +84,7 @@ def test_get_metadata_icpsr():
     respx.get(
         "http://test/ok?verb=GetRecord&metadataPrefix=oai_dc&identifier=6425"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             content=xml_response,
         )
@@ -211,7 +211,7 @@ def test_get_metadata_icpsr():
     respx.get(
         "http://test/ok?verb=GetRecord&metadataPrefix=oai_dc&identifier=64257"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             content="<dsfsdfsd>",
         )
@@ -229,7 +229,7 @@ def test_get_metadata_icpsr():
     )
 
     respx.get("http://test/ok?verb=GetRecord&metadataPrefix=oai_dc&identifier=64").mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=404,
             content="{}",
         )
@@ -253,7 +253,7 @@ def test_get_metadata_icpsr():
 
         respx.get(
             "http://test/timeouterror?verb=GetRecord&metadataPrefix=oai_dc&identifier=64"
-        ).mock(side_effect=httpx.TimeoutException)
+        ).mock(side_effect=httpx2.TimeoutException)
 
         get_metadata(
             "icpsr",
