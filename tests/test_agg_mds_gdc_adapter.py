@@ -1,10 +1,9 @@
-import respx
-import httpx
+from http_mock import httpx2_mock
+import httpx2
 
 from mds.agg_mds.adapters import get_metadata
 
 
-@respx.mock
 def test_get_metadata_gdc():
     json_response = """{
     "data": {
@@ -95,8 +94,8 @@ def test_get_metadata_gdc():
     }
 
     filters = {"size": 1000}
-    respx.get("http://test/ok?expand=summary&from=0&size=1000").mock(
-        side_effect=httpx.TimeoutException
+    httpx2_mock.get("http://test/ok?expand=summary&from=0&size=1000").mock(
+        side_effect=httpx2.TimeoutException
     )
 
     assert (
@@ -104,8 +103,8 @@ def test_get_metadata_gdc():
         == {}
     )
 
-    respx.get("http://test/ok?expand=summary&from=0&size=1000").mock(
-        side_effect=httpx.HTTPError
+    httpx2_mock.get("http://test/ok?expand=summary&from=0&size=1000").mock(
+        side_effect=httpx2.ConnectError
     )
 
     assert (
@@ -113,7 +112,7 @@ def test_get_metadata_gdc():
         == {}
     )
 
-    respx.get("http://test/ok?expand=summary&from=0&size=1000").mock(
+    httpx2_mock.get("http://test/ok?expand=summary&from=0&size=1000").mock(
         side_effect=Exception
     )
 
@@ -122,8 +121,8 @@ def test_get_metadata_gdc():
         == {}
     )
 
-    respx.get("http://test/ok?expand=summary&from=0&size=1000").mock(
-        return_value=httpx.Response(status_code=200, content=json_response)
+    httpx2_mock.get("http://test/ok?expand=summary&from=0&size=1000").mock(
+        return_value=httpx2.Response(status_code=200, content=json_response)
     )
 
     assert get_metadata("gdc", None, filters=filters, mappings=field_mappings) == {}

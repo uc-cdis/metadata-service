@@ -10,8 +10,6 @@ from asyncpg.exceptions import UndefinedTableError
 from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.ext.asyncio import create_async_engine
-import httpx
-import respx
 from starlette.config import environ
 from starlette.testclient import TestClient
 
@@ -21,6 +19,7 @@ environ["TESTING"] = "TRUE"
 environ["USE_AGG_MDS"] = "true"  # enable the Agg MDS endpoints
 from mds import config
 from mds.objects import FORBIDDEN_IDS
+from http_mock import httpx2_mock
 
 
 # NOTE: AsyncMock is included in unittest.mock but ONLY in Python 3.8+
@@ -40,6 +39,35 @@ def setup_test_database():
     importlib.reload(config)
     if not config.TEST_KEEP_DB:
         main(["--raiseerr", "downgrade", "base"])
+
+
+@pytest.fixture(autouse=True)
+def mock_httpx2_calls(monkeypatch):
+    """
+    Route all `httpx2` requests to `httpx2_mock` and resets its routes
+    between tests.
+    """
+    httpx2_mock.clear()
+    transport = httpx2.MockTransport(httpx2_mock.handler)
+
+    class MockedAsyncClient(httpx2.AsyncClient):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **{**kwargs, "transport": transport})
+
+    def mocked_request(method):
+        def request(url, **kwargs):
+            with httpx2.Client(transport=transport) as client:
+                return getattr(client, method)(url, **kwargs)
+
+        return request
+
+    monkeypatch.setattr(httpx2, "AsyncClient", MockedAsyncClient)
+    monkeypatch.setattr(httpx2, "get", mocked_request("get"))
+    monkeypatch.setattr(httpx2, "post", mocked_request("post"))
+
+    yield httpx2_mock
+
+    httpx2_mock.clear()
 
 
 @pytest.fixture()
@@ -208,26 +236,26 @@ def valid_upload_file_patcher(client, guid_mock, signed_url_mock):
         "guid": guid_mock,
         "url": signed_url_mock,
     }
-    data_upload_mock = respx.post(
+    data_upload_mock = httpx2_mock.post(
         config.DATA_ACCESS_SERVICE_ENDPOINT.rstrip("/") + f"/data/upload"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200, json=data_upload_mocked_reponse or {"alias": "data_upload"}
         )
     )
-    data_upload_guid_mock = respx.get(
+    data_upload_guid_mock = httpx2_mock.get(
         config.DATA_ACCESS_SERVICE_ENDPOINT.rstrip("/") + f"/data/upload/{guid_mock}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             json=data_upload_mocked_reponse or {"alias": "data_upload_guid"},
         )
     )
 
-    create_aliases_mock = respx.post(
+    create_aliases_mock = httpx2_mock.post(
         config.INDEXING_SERVICE_ENDPOINT.rstrip("/") + f"/index/{guid_mock}/aliases"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             json=data_upload_mocked_reponse or {"alias": "create_aliases"},
         )
@@ -266,26 +294,26 @@ def valid_upload_bad_id_file_patcher(client, forbidden_guid_mock, signed_url_moc
         "guid": forbidden_guid_mock,
         "url": signed_url_mock,
     }
-    data_upload_mock = respx.post(
+    data_upload_mock = httpx2_mock.post(
         config.DATA_ACCESS_SERVICE_ENDPOINT.rstrip("/") + f"/data/upload"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200, json=data_upload_mocked_reponse or {"alias": "data_upload"}
         )
     )
-    data_upload_guid_mock = respx.get(
+    data_upload_guid_mock = httpx2_mock.get(
         config.DATA_ACCESS_SERVICE_ENDPOINT.rstrip("/") + f"/data/upload/{guid_mock}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             json=data_upload_mocked_reponse or {"alias": "data_upload_guid"},
         )
     )
 
-    create_aliases_mock = respx.post(
+    create_aliases_mock = httpx2_mock.post(
         config.INDEXING_SERVICE_ENDPOINT.rstrip("/") + f"/index/{guid_mock}/aliases"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200,
             json=data_upload_mocked_reponse or {"alias": "create_aliases"},
         )
@@ -325,26 +353,26 @@ def no_authz_upload_file_patcher(client, guid_mock, signed_url_mock):
     patches = []
 
     data_upload_mocked_reponse = {"guid": guid_mock}
-    data_upload_mock = respx.post(
+    data_upload_mock = httpx2_mock.post(
         config.DATA_ACCESS_SERVICE_ENDPOINT.rstrip("/") + f"/data/upload"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=403, json=data_upload_mocked_reponse or {"alias": "data_upload"}
         )
     )
-    data_upload_guid_mock = respx.get(
+    data_upload_guid_mock = httpx2_mock.get(
         config.DATA_ACCESS_SERVICE_ENDPOINT.rstrip("/") + f"/data/upload/{guid_mock}"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=403,
             json=data_upload_mocked_reponse or {"alias": "data_upload_guid"},
         )
     )
 
-    create_aliases_mock = respx.post(
+    create_aliases_mock = httpx2_mock.post(
         config.INDEXING_SERVICE_ENDPOINT.rstrip("/") + f"/index/{guid_mock}/aliases"
     ).mock(
-        return_value=httpx.Response(status_code=200, json={"alias": "create_aliases"})
+        return_value=httpx2.Response(status_code=200, json={"alias": "create_aliases"})
     )
 
     access_token_mock = MagicMock()
@@ -384,18 +412,18 @@ def no_authz_create_aliases_patcher(client, guid_mock, signed_url_mock):
         "guid": guid_mock,
         "url": signed_url_mock,
     }
-    data_upload_mock = respx.post(
+    data_upload_mock = httpx2_mock.post(
         config.DATA_ACCESS_SERVICE_ENDPOINT.rstrip("/") + f"/data/upload"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200, json=data_upload_mocked_reponse or {"alias": "data_upload"}
         )
     )
 
-    create_aliases_mock = respx.post(
+    create_aliases_mock = httpx2_mock.post(
         config.INDEXING_SERVICE_ENDPOINT.rstrip("/") + f"/index/{guid_mock}/aliases"
     ).mock(
-        return_value=httpx.Response(status_code=403, json={"alias": "create_aliases"})
+        return_value=httpx2.Response(status_code=403, json={"alias": "create_aliases"})
     )
 
     access_token_mock = MagicMock()
@@ -431,18 +459,18 @@ def upload_failure_file_patcher(client, guid_mock):
     patches = []
 
     data_upload_mocked_reponse = {}
-    data_upload_mock = respx.post(
+    data_upload_mock = httpx2_mock.post(
         config.DATA_ACCESS_SERVICE_ENDPOINT.rstrip("/") + f"/data/upload"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=500, json=data_upload_mocked_reponse or {"alias": "data_upload"}
         )
     )
 
-    create_aliases_mock = respx.post(
+    create_aliases_mock = httpx2_mock.post(
         config.INDEXING_SERVICE_ENDPOINT.rstrip("/") + f"/index/{guid_mock}/aliases"
     ).mock(
-        return_value=httpx.Response(status_code=200, json={"alias": "create_aliases"})
+        return_value=httpx2.Response(status_code=200, json={"alias": "create_aliases"})
     )
 
     access_token_mock = MagicMock()
@@ -481,18 +509,18 @@ def create_aliases_failure_patcher(client, guid_mock, signed_url_mock):
         "guid": guid_mock,
         "url": signed_url_mock,
     }
-    data_upload_mock = respx.post(
+    data_upload_mock = httpx2_mock.post(
         config.DATA_ACCESS_SERVICE_ENDPOINT.rstrip("/") + f"/data/upload"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200, json=data_upload_mocked_reponse or {"alias": "data_upload"}
         )
     )
 
-    create_aliases_mock = respx.post(
+    create_aliases_mock = httpx2_mock.post(
         config.INDEXING_SERVICE_ENDPOINT.rstrip("/") + f"/index/{guid_mock}/aliases"
     ).mock(
-        return_value=httpx.Response(status_code=500, json={"alias": "create_aliases"})
+        return_value=httpx2.Response(status_code=500, json={"alias": "create_aliases"})
     )
 
     access_token_mock = MagicMock()
@@ -531,18 +559,18 @@ def create_aliases_duplicate_patcher(client, guid_mock, signed_url_mock):
         "guid": guid_mock,
         "url": signed_url_mock,
     }
-    data_upload_mock = respx.post(
+    data_upload_mock = httpx2_mock.post(
         config.DATA_ACCESS_SERVICE_ENDPOINT.rstrip("/") + f"/data/upload"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200, json=data_upload_mocked_reponse or {"alias": "data_upload"}
         )
     )
 
-    create_aliases_mock = respx.post(
+    create_aliases_mock = httpx2_mock.post(
         config.INDEXING_SERVICE_ENDPOINT.rstrip("/") + f"/index/{guid_mock}/aliases"
     ).mock(
-        return_value=httpx.Response(status_code=409, json={"alias": "create_aliases"})
+        return_value=httpx2.Response(status_code=409, json={"alias": "create_aliases"})
     )
 
     access_token_mock = MagicMock()

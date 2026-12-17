@@ -1,11 +1,10 @@
-import respx
-import httpx
+from http_mock import httpx2_mock
+import httpx2
 
 from mds.agg_mds.adapters import get_metadata
 from tenacity import RetryError, wait_none
 
 
-@respx.mock
 def test_get_metadata_mps():
     json_response = {
         "id": "23",
@@ -52,8 +51,8 @@ def test_get_metadata_mps():
     )
 
     # Test remote client-side error handling
-    respx.get("http://test/err404/23/").mock(
-        return_value=httpx.Response(
+    httpx2_mock.get("http://test/err404/23/").mock(
+        return_value=httpx2.Response(
             status_code=404,
             json={},
         )
@@ -70,8 +69,8 @@ def test_get_metadata_mps():
     )
 
     # Test general exception handling
-    respx.get("http://test/textresponse/23/").mock(
-        return_value=httpx.Response(
+    httpx2_mock.get("http://test/textresponse/23/").mock(
+        return_value=httpx2.Response(
             status_code=200,
             text="hello!",
         )
@@ -87,8 +86,8 @@ def test_get_metadata_mps():
         == {}
     )
 
-    respx.get("http://test/ok/23/").mock(
-        return_value=httpx.Response(
+    httpx2_mock.get("http://test/ok/23/").mock(
+        return_value=httpx2.Response(
             status_code=200,
             json=json_response,
         )
@@ -172,10 +171,10 @@ def test_get_metadata_mps():
 
         MPSAdapter.getRemoteDataAsJson.retry.wait = wait_none()
 
-        respx.get(
+        httpx2_mock.get(
             "http://test/timeouterror/23/",
         ).mock(
-            side_effect=httpx.TimeoutException,
+            side_effect=httpx2.TimeoutException,
         )
 
         get_metadata(

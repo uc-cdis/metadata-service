@@ -2,7 +2,7 @@ import collections.abc
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Tuple, Union, Optional
 from jsonpath_ng import parse, JSONPathError
-import httpx
+import httpx2
 import xmltodict
 import bleach
 import logging
@@ -16,6 +16,14 @@ from tenacity import (
     before_sleep_log,
 )
 from mds import logger
+
+
+def get_error_status_code(exc: httpx2.HTTPError):
+    """
+    Get the status code of the response attached to an HTTP error, or an empty string
+    if there is none.
+    """
+    return getattr(getattr(exc, "response", None), "status_code", "")
 
 
 def strip_email(text: str):
@@ -387,7 +395,7 @@ class MPSAdapter(RemoteMetadataAdapter):
 
     @retry(
         stop=stop_after_attempt(5),
-        retry=retry_if_exception_type(httpx.TimeoutException),
+        retry=retry_if_exception_type(httpx2.TimeoutException),
         wait=wait_random_exponential(multiplier=1, max=10),
     )
     def getRemoteDataAsJson(self, **kwargs) -> Tuple[Dict, str]:
@@ -407,20 +415,20 @@ class MPSAdapter(RemoteMetadataAdapter):
                 try:
                     # get url request put data into datadict
                     url = f"{mds_url}/{id}/"
-                    response = httpx.get(url)
+                    response = httpx2.get(url)
                     response.raise_for_status()
 
                     data_dict = response.json()
                     results["results"].append(data_dict)
 
-                except httpx.TimeoutException as exc:
+                except httpx2.TimeoutException as exc:
                     logger.error(
                         f"An timeout error occurred while requesting {exc.request.url}."
                     )
                     raise
-                except httpx.HTTPError as exc:
+                except httpx2.HTTPError as exc:
                     logger.error(
-                        f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}. Skipping {id}"
+                        f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}. Skipping {id}"
                     )
                     break
                 except Exception as exc:
@@ -481,7 +489,7 @@ class ISCPSRDublin(RemoteMetadataAdapter):
 
     @retry(
         stop=stop_after_attempt(5),
-        retry=retry_if_exception_type(httpx.TimeoutException),
+        retry=retry_if_exception_type(httpx2.TimeoutException),
         wait=wait_random_exponential(multiplier=1, max=10),
     )
     def getRemoteDataAsJson(self, **kwargs) -> Dict:
@@ -499,20 +507,20 @@ class ISCPSRDublin(RemoteMetadataAdapter):
             for id in study_ids:
                 try:
                     url = f"{mds_url}?verb=GetRecord&metadataPrefix=oai_dc&identifier={id}"
-                    response = httpx.get(url)
+                    response = httpx2.get(url)
                     response.raise_for_status()
 
                     xmlData = response.text
                     data_dict = xmltodict.parse(xmlData)
                     results["results"].append(data_dict)
-                except httpx.TimeoutException as exc:
+                except httpx2.TimeoutException as exc:
                     logger.error(
                         f"An timeout error occurred while requesting {exc.request.url}."
                     )
                     raise
-                except httpx.HTTPError as exc:
+                except httpx2.HTTPError as exc:
                     logger.error(
-                        f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}. Skipping {id}"
+                        f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}. Skipping {id}"
                     )
                 except ValueError as exc:
                     logger.error(
@@ -605,7 +613,7 @@ class ClinicalTrials(RemoteMetadataAdapter):
 
     @retry(
         stop=stop_after_attempt(5),
-        retry=retry_if_exception_type(httpx.TimeoutException),
+        retry=retry_if_exception_type(httpx2.TimeoutException),
         wait=wait_random_exponential(multiplier=1, max=10),
     )
     def getRemoteDataAsJson(self, **kwargs) -> Dict:
@@ -639,7 +647,7 @@ class ClinicalTrials(RemoteMetadataAdapter):
 
         while remaining > 0:
             try:
-                response = httpx.get(
+                response = httpx2.get(
                     f"{mds_url}?expr={term}"
                     f"&fmt=json&min_rnk={offset}&max_rnk={offset + limit - 1}"
                 )
@@ -673,12 +681,12 @@ class ClinicalTrials(RemoteMetadataAdapter):
                 offset += numReturned
                 limit = min(remaining, batchSize)
 
-            except httpx.TimeoutException as exc:
+            except httpx2.TimeoutException as exc:
                 logger.error(f"An timeout error occurred while requesting {mds_url}.")
                 raise
-            except httpx.HTTPError as exc:
+            except httpx2.HTTPError as exc:
                 logger.error(
-                    f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
+                    f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
                 )
                 break  # need to break here as cannot be assured of leaving while loop
             except ValueError as exc:
@@ -762,7 +770,7 @@ class PDAPS(RemoteMetadataAdapter):
 
     @retry(
         stop=stop_after_attempt(5),
-        retry=retry_if_exception_type(httpx.TimeoutException),
+        retry=retry_if_exception_type(httpx2.TimeoutException),
         wait=wait_random_exponential(multiplier=1, max=10),
     )
     def getRemoteDataAsJson(self, **kwargs) -> Dict:
@@ -784,18 +792,18 @@ class PDAPS(RemoteMetadataAdapter):
 
         for id in datasets:
             try:
-                response = httpx.get(
+                response = httpx2.get(
                     f"{mds_url}/siteitem/{id}/get_by_dataset?site_key=56e805b9d6c9e75c1ac8cb12"
                 )
                 response.raise_for_status()
                 results["results"].append(response.json())
 
-            except httpx.TimeoutException as exc:
+            except httpx2.TimeoutException as exc:
                 logger.error(f"An timeout error occurred while requesting {mds_url}.")
                 raise
-            except httpx.HTTPError as exc:
+            except httpx2.HTTPError as exc:
                 logger.error(
-                    f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}. Skipping {id}"
+                    f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}. Skipping {id}"
                 )
 
         return results
@@ -867,7 +875,7 @@ class HarvardDataverse(RemoteMetadataAdapter):
 
     @retry(
         stop=stop_after_attempt(5),
-        retry=retry_if_exception_type(httpx.TimeoutException),
+        retry=retry_if_exception_type(httpx2.TimeoutException),
         wait=wait_random_exponential(multiplier=1, max=10),
     )
     def getRemoteDataAsJson(self, **kwargs) -> Tuple[Dict, str]:
@@ -887,7 +895,7 @@ class HarvardDataverse(RemoteMetadataAdapter):
                 dataset_url = (
                     f"{mds_url}/datasets/:persistentId/?persistentId={persistent_id}"
                 )
-                response = httpx.get(dataset_url)
+                response = httpx2.get(dataset_url)
                 response.raise_for_status()
 
                 data = response.json()
@@ -929,7 +937,7 @@ class HarvardDataverse(RemoteMetadataAdapter):
                     ddi_url = (
                         f"{mds_url}/access/datafile/{data_file['id']}/metadata/ddi"
                     )
-                    ddi_response = httpx.get(ddi_url)
+                    ddi_response = httpx2.get(ddi_url)
                     if ddi_response.status_code == 200:
                         ddi_entry = xmltodict.parse(ddi_response.text)
                         vars = (
@@ -953,12 +961,12 @@ class HarvardDataverse(RemoteMetadataAdapter):
 
                 results["results"].append(dataset_output)
 
-            except httpx.TimeoutException as exc:
+            except httpx2.TimeoutException as exc:
                 logger.error(f"An timeout error occurred while requesting {mds_url}.")
                 raise
-            except httpx.HTTPError as exc:
+            except httpx2.HTTPError as exc:
                 logger.error(
-                    f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
+                    f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
                 )
                 break  # need to break here as cannot be assured of leaving while loop
             except ValueError as exc:
@@ -1036,7 +1044,7 @@ class Gen3Adapter(RemoteMetadataAdapter):
 
     @retry(
         stop=stop_after_attempt(10),
-        retry=retry_if_exception_type(httpx.TimeoutException),
+        retry=retry_if_exception_type(httpx2.TimeoutException),
         wait=wait_random_exponential(multiplier=1, max=20),
         before_sleep=before_sleep_log(logger, logging.DEBUG),
     )
@@ -1061,8 +1069,8 @@ class Gen3Adapter(RemoteMetadataAdapter):
         offset = 0
         limit = min(maxItems, batchSize) if maxItems is not None else batchSize
         moreData = True
-        # extend httpx timeout
-        # timeout = httpx.Timeout(connect=60, read=120, write=5, pool=60)
+        # extend httpx2 timeout
+        # timeout = httpx2.Timeout(connect=60, read=120, write=5, pool=60)
         while moreData:
             try:
                 url = f"{mds_url}mds/metadata?data=True&_guid_type={guid_type}&limit={limit}&offset={offset}"
@@ -1070,7 +1078,7 @@ class Gen3Adapter(RemoteMetadataAdapter):
                     url += f"&{filters}"
                 if field_name is not None and field_value is not None:
                     url += f"&{guid_type}.{field_name}={field_value}"
-                response = httpx.get(url, timeout=60)
+                response = httpx2.get(url, timeout=60)
                 response.raise_for_status()
 
                 data = response.json()
@@ -1081,10 +1089,10 @@ class Gen3Adapter(RemoteMetadataAdapter):
                     moreData = False
                 offset += numReturned
 
-            except httpx.TimeoutException:
+            except httpx2.TimeoutException:
                 logger.error(f"An timeout error occurred while requesting {url}.")
                 raise
-            except httpx.HTTPError as exc:
+            except httpx2.HTTPError as exc:
                 logger.error(
                     f"An HTTP error {exc if exc is not None else ''} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results."
                 )
@@ -1205,7 +1213,7 @@ class DRSIndexdAdapter(RemoteMetadataAdapter):
             return results
 
         try:
-            response = httpx.get(f"{mds_url}/index/_dist")
+            response = httpx2.get(f"{mds_url}/index/_dist")
             response.raise_for_status()
             data = response.json()
             # process the entries and create a DRS cache
@@ -1230,9 +1238,9 @@ class DRSIndexdAdapter(RemoteMetadataAdapter):
                         "type": entry["type"],
                     }
 
-        except httpx.HTTPError as exc:
+        except httpx2.HTTPError as exc:
             logger.error(
-                f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}."
+                f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}."
             )
 
         return results
@@ -1248,7 +1256,7 @@ class ICDCAdapter(RemoteMetadataAdapter):
 
     @retry(
         stop=stop_after_attempt(5),
-        retry=retry_if_exception_type(httpx.TimeoutException),
+        retry=retry_if_exception_type(httpx2.TimeoutException),
         wait=wait_random_exponential(multiplier=1, max=10),
     )
     def getRemoteDataAsJson(self, **kwargs) -> Dict:
@@ -1263,16 +1271,16 @@ class ICDCAdapter(RemoteMetadataAdapter):
             "query": "{\n  studiesByProgram {\n    program_id\n    clinical_study_designation\n    clinical_study_name\n    clinical_study_type\n    numberOfCases\n    numberOfCaseFiles\n    numberOfStudyFiles\n    numberOfImageCollections\n    numberOfPublications\n    accession_id\n    study_disposition\n    numberOfCRDCNodes\n    CRDCLinks {\n      text\n      url\n      __typename\n    }\n    __typename\n  }\n}\n",
         }
         try:
-            response = httpx.post(mds_url, json=queryObj)
+            response = httpx2.post(mds_url, json=queryObj)
             response.raise_for_status()
             results["results"].append(response.json())
 
-        except httpx.TimeoutException as exc:
+        except httpx2.TimeoutException as exc:
             logger.error(f"An timeout error occurred while requesting {mds_url}.")
             raise
-        except httpx.HTTPError as exc:
+        except httpx2.HTTPError as exc:
             logger.error(
-                f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}."
+                f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}."
             )
 
         return results
@@ -1336,7 +1344,7 @@ class GDCAdapter(RemoteMetadataAdapter):
 
     @retry(
         stop=stop_after_attempt(5),
-        retry=retry_if_exception_type(httpx.TimeoutException),
+        retry=retry_if_exception_type(httpx2.TimeoutException),
         wait=wait_random_exponential(multiplier=1, max=10),
     )
     def getRemoteDataAsJson(self, **kwargs) -> Dict:
@@ -1353,7 +1361,7 @@ class GDCAdapter(RemoteMetadataAdapter):
 
         while remaining:
             try:
-                response = httpx.get(
+                response = httpx2.get(
                     f"{mds_url}?expand=summary&from={offset}&size={batchSize}"
                 )
                 response.raise_for_status()
@@ -1365,12 +1373,12 @@ class GDCAdapter(RemoteMetadataAdapter):
                 remaining = len(data) == batchSize
                 offset += batchSize
 
-            except httpx.TimeoutException as exc:
+            except httpx2.TimeoutException as exc:
                 logger.error(f"An timeout error occurred while requesting {mds_url}.")
                 raise
-            except httpx.HTTPError as exc:
+            except httpx2.HTTPError as exc:
                 logger.error(
-                    f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
+                    f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
                 )
                 break
             except Exception as exc:
@@ -1448,7 +1456,7 @@ class CIDCAdapter(RemoteMetadataAdapter):
 
     @retry(
         stop=stop_after_attempt(5),
-        retry=retry_if_exception_type(httpx.TimeoutException),
+        retry=retry_if_exception_type(httpx2.TimeoutException),
         wait=wait_random_exponential(multiplier=1, max=10),
     )
     def getRemoteDataAsJson(self, **kwargs) -> Dict:
@@ -1461,19 +1469,19 @@ class CIDCAdapter(RemoteMetadataAdapter):
         data = []
 
         try:
-            response = httpx.get(mds_url)
+            response = httpx2.get(mds_url)
             response.raise_for_status()
 
             response_data = response.json()
             data = response_data["collections"]
             results["results"] = data
 
-        except httpx.TimeoutException as exc:
+        except httpx2.TimeoutException as exc:
             logger.error(f"An timeout error occurred while requesting {mds_url}.")
             raise
-        except httpx.HTTPStatusError as exc:
+        except httpx2.HTTPStatusError as exc:
             logger.error(
-                f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
+                f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
             )
         except Exception as exc:
             logger.error(
@@ -1549,7 +1557,7 @@ class PDCAdapter(RemoteMetadataAdapter):
 
     @retry(
         stop=stop_after_attempt(5),
-        retry=retry_if_exception_type(httpx.TimeoutException),
+        retry=retry_if_exception_type(httpx2.TimeoutException),
         wait=wait_random_exponential(multiplier=1, max=10),
     )
     def getRemoteDataAsJson(self, **kwargs) -> Dict:
@@ -1562,7 +1570,7 @@ class PDCAdapter(RemoteMetadataAdapter):
 
         subject_catalog_query = "{studyCatalog(acceptDUA: true){pdc_study_id}}"
         try:
-            response = httpx.post(mds_url, json={"query": subject_catalog_query})
+            response = httpx2.post(mds_url, json={"query": subject_catalog_query})
             response.raise_for_status()
             response_data = response.json()
             pid_list = [
@@ -1608,7 +1616,7 @@ class PDCAdapter(RemoteMetadataAdapter):
                     )
                     + "}"
                 )
-                response = httpx.post(
+                response = httpx2.post(
                     mds_url, json={"query": subject_query_string}, timeout=60
                 )
                 response.raise_for_status()
@@ -1617,10 +1625,10 @@ class PDCAdapter(RemoteMetadataAdapter):
                     f"Fetched ({min(i+batchSize,total)}/{total} records from PDC)"
                 )
             results["results"] = [value[0] for _, value in record_list.items()]
-        except httpx.TimeoutException as exc:
+        except httpx2.TimeoutException as exc:
             logger.error(f"An timeout error occurred while requesting {mds_url}.")
             raise
-        except httpx.HTTPError as exc:
+        except httpx2.HTTPError as exc:
             logger.error(
                 f"An HTTP error occurred while requesting {mds_url} {exc}. Returning {len(results['results'])} results."
             )
@@ -1696,7 +1704,7 @@ class PDCSubjectAdapter(RemoteMetadataAdapter):
 
     @retry(
         stop=stop_after_attempt(5),
-        retry=retry_if_exception_type(httpx.TimeoutException),
+        retry=retry_if_exception_type(httpx2.TimeoutException),
         wait=wait_random_exponential(multiplier=1, max=10),
     )
     def getRemoteDataAsJson(self, **kwargs) -> Dict:
@@ -2047,7 +2055,7 @@ query FilteredClinicalDataPaginated($offset_value: Int, $limit_value: Int, $sort
         }
 
         try:
-            response = httpx.post(
+            response = httpx2.post(
                 mds_url, json={"query": query, "variables": variables}
             )
             response.raise_for_status()
@@ -2059,10 +2067,10 @@ query FilteredClinicalDataPaginated($offset_value: Int, $limit_value: Int, $sort
                 f"Fetched {response_data['data']['getPaginatedUICase']['total']} records from PDC)"
             )
 
-        except httpx.TimeoutException as exc:
+        except httpx2.TimeoutException as exc:
             logger.error(f"An timeout error occurred while requesting {mds_url}.")
             raise
-        except httpx.HTTPError as exc:
+        except httpx2.HTTPError as exc:
             logger.error(
                 f"An HTTP error occurred while requesting {mds_url} {exc}. Returning {len(results['results'])} results."
             )
@@ -2138,7 +2146,7 @@ class PDCStudyAdapter(RemoteMetadataAdapter):
 
     @retry(
         stop=stop_after_attempt(5),
-        retry=retry_if_exception_type(httpx.TimeoutException),
+        retry=retry_if_exception_type(httpx2.TimeoutException),
         wait=wait_random_exponential(multiplier=1, max=10),
     )
     def getRemoteDataAsJson(self, **kwargs) -> Dict:
@@ -2289,7 +2297,7 @@ class PDCStudyAdapter(RemoteMetadataAdapter):
         }
 
         try:
-            response = httpx.post(
+            response = httpx2.post(
                 mds_url, json={"query": query, "variables": variables}
             )
             response.raise_for_status()
@@ -2301,10 +2309,10 @@ class PDCStudyAdapter(RemoteMetadataAdapter):
                 f"Fetched {response_data['data']['getPaginatedUICase']['total']} records from PDC)"
             )
 
-        except httpx.TimeoutException as exc:
+        except httpx2.TimeoutException as exc:
             logger.error(f"An timeout error occurred while requesting {mds_url}.")
             raise
-        except httpx.HTTPError as exc:
+        except httpx2.HTTPError as exc:
             logger.error(
                 f"An HTTP error occurred while requesting {mds_url} {exc}. Returning {len(results['results'])} results."
             )
@@ -2384,7 +2392,7 @@ class TCIAAdapter(RemoteMetadataAdapter):
 
     @retry(
         stop=stop_after_attempt(5),
-        retry=retry_if_exception_type(httpx.TimeoutException),
+        retry=retry_if_exception_type(httpx2.TimeoutException),
         wait=wait_random_exponential(multiplier=1, max=10),
     )
     def getRemoteDataAsJson(self, **kwargs) -> Dict:
@@ -2395,18 +2403,18 @@ class TCIAAdapter(RemoteMetadataAdapter):
             return results
 
         try:
-            response = httpx.get(mds_url)
+            response = httpx2.get(mds_url)
             response.raise_for_status()
 
             response_data = response.json()
             results["results"] = response_data
 
-        except httpx.TimeoutException as exc:
+        except httpx2.TimeoutException as exc:
             logger.error(f"An timeout error occurred while requesting {mds_url}.")
             raise
-        except httpx.HTTPError as exc:
+        except httpx2.HTTPError as exc:
             logger.error(
-                f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
+                f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
             )
         except Exception as exc:
             logger.error(
@@ -2479,7 +2487,7 @@ class TCIAAdapter(RemoteMetadataAdapter):
 class WindberSubjectAdapter(RemoteMetadataAdapter):
     @retry(
         stop=stop_after_attempt(5),
-        retry=retry_if_exception_type(httpx.TimeoutException),
+        retry=retry_if_exception_type(httpx2.TimeoutException),
         wait=wait_random_exponential(multiplier=1, max=10),
     )
     def getRemoteDataAsJson(self, **kwargs) -> Dict:
@@ -2490,18 +2498,18 @@ class WindberSubjectAdapter(RemoteMetadataAdapter):
             return results
 
         try:
-            response = httpx.get(mds_url)
+            response = httpx2.get(mds_url)
             response.raise_for_status()
 
             response_data = response.json()
             results["results"] = response_data
 
-        except httpx.TimeoutException as exc:
+        except httpx2.TimeoutException as exc:
             logger.error(f"An timeout error occurred while requesting {mds_url}.")
             raise
-        except httpx.HTTPError as exc:
+        except httpx2.HTTPError as exc:
             logger.error(
-                f"An HTTP error {exc.response.status_code if exc.response is not None else ''} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
+                f"An HTTP error {get_error_status_code(exc)} occurred while requesting {exc.request.url}. Returning {len(results['results'])} results"
             )
         except Exception as exc:
             logger.error(

@@ -1,10 +1,9 @@
-import respx
-import httpx
+from http_mock import httpx2_mock
+import httpx2
 
 from mds.agg_mds.adapters import get_metadata
 
 
-@respx.mock
 def test_get_metadata_pdc():
     pid_response = """
       {
@@ -172,15 +171,15 @@ def test_get_metadata_pdc():
         )
         + "}"
     )
-    respx.post(
+    httpx2_mock.post(
         "http://test/ok",
         json={"query": "{studyCatalog(acceptDUA: true){pdc_study_id}}"},
-    ).mock(return_value=httpx.Response(status_code=200, content=pid_response))
+    ).mock(return_value=httpx2.Response(status_code=200, content=pid_response))
 
-    respx.post(
+    httpx2_mock.post(
         "http://test/ok",
         json={"query": subject_query_string},
-    ).mock(return_value=httpx.Response(status_code=200, content=json_response))
+    ).mock(return_value=httpx2.Response(status_code=200, content=json_response))
 
     filters = {"size": 5}
 
@@ -419,27 +418,27 @@ def test_get_metadata_pdc():
         },
     }
 
-    respx.post(
+    httpx2_mock.post(
         "http://test/ok",
         json={"query": "{studyCatalog(acceptDUA: true){pdc_study_id}}"},
-    ).mock(side_effect=httpx.TimeoutException)
+    ).mock(side_effect=httpx2.TimeoutException)
 
     assert (
         get_metadata("pdc", "http://test/ok", filters=filters, mappings=field_mappings)
         == {}
     )
 
-    respx.post(
+    httpx2_mock.post(
         "http://test/ok",
         json={"query": "{studyCatalog(acceptDUA: true){pdc_study_id}}"},
-    ).mock(side_effect=httpx.HTTPError("This is a HTTP Error"))
+    ).mock(side_effect=httpx2.HTTPError("This is a HTTP Error"))
 
     assert (
         get_metadata("pdc", "http://test/ok", filters=filters, mappings=field_mappings)
         == {}
     )
 
-    respx.post(
+    httpx2_mock.post(
         "http://test/ok",
         json={"query": "{studyCatalog(acceptDUA: true){pdc_study_id}}"},
     ).mock(side_effect=Exception)

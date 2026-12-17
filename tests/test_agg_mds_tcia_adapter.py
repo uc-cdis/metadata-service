@@ -1,10 +1,9 @@
-import respx
-import httpx
+from http_mock import httpx2_mock
+import httpx2
 
 from mds.agg_mds.adapters import get_metadata
 
 
-@respx.mock
 def test_get_metadata_tcia():
     tcia_response_study = """
     [
@@ -45,7 +44,7 @@ def test_get_metadata_tcia():
         "study_title": "path:StudyDescription",
         "program_name": "path:Collection",
         "patient_id": "path:PatientID",
-        "ethnic_group": "path:EthnicGroup", 
+        "ethnic_group": "path:EthnicGroup",
         "gender": "path:PatientSex",
         "series_count": "path:SeriesCount",
         "description": "",
@@ -116,7 +115,7 @@ def test_get_metadata_tcia():
         "tags": [],
     }
 
-    respx.get("http://test/ok").mock(side_effect=httpx.HTTPError)
+    httpx2_mock.get("http://test/ok").mock(side_effect=httpx2.ConnectError)
     assert (
         get_metadata(
             "tcia", "http://test/ok", filters=None, mappings=field_mappings_study
@@ -124,7 +123,7 @@ def test_get_metadata_tcia():
         == {}
     )
 
-    respx.get("http://test/ok").mock(side_effect=Exception)
+    httpx2_mock.get("http://test/ok").mock(side_effect=Exception)
     assert (
         get_metadata(
             "tcia", "http://test/ok", filters=None, mappings=field_mappings_study
@@ -132,9 +131,9 @@ def test_get_metadata_tcia():
         == {}
     )
 
-    respx.get(
+    httpx2_mock.get(
         "http://test/ok",
-    ).mock(return_value=httpx.Response(status_code=200, content=tcia_response_study))
+    ).mock(return_value=httpx2.Response(status_code=200, content=tcia_response_study))
 
     filters = {"size": 5}
 
@@ -149,7 +148,7 @@ def test_get_metadata_tcia():
                 "description": "TCIA data from collection: Collection1.",
                 "program_name": "Collection1",
                 "patient_id": "patient_id_1",
-                "ethnic_group": "", 
+                "ethnic_group": "",
                 "gender": "",
                 "series_count": 1,
                 "study_title": "Collection One.",
@@ -164,7 +163,7 @@ def test_get_metadata_tcia():
                 "description": "TCIA data from collection: Collection2.",
                 "program_name": "Collection2",
                 "patient_id": "patient_id_2",
-                "ethnic_group": "", 
+                "ethnic_group": "",
                 "gender": "",
                 "series_count": 2,
                 "study_title": "Collection Two.",
@@ -173,9 +172,9 @@ def test_get_metadata_tcia():
         },
     }
 
-    respx.get(
+    httpx2_mock.get(
         "http://test/ok",
-    ).mock(return_value=httpx.Response(status_code=200, content=tcia_response_series))
+    ).mock(return_value=httpx2.Response(status_code=200, content=tcia_response_series))
 
     assert get_metadata(
         "tcia", "http://test/ok", filters=filters, mappings=field_mappings_series

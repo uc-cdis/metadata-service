@@ -1,12 +1,11 @@
-import respx
-import httpx
+from http_mock import httpx2_mock
+import httpx2
 import json
 
 from mds.agg_mds.adapters import get_metadata
 from tenacity import RetryError, wait_none
 
 
-@respx.mock
 def test_get_metadata_harvard_dataverse():
     dataset_json_response = r"""{
         "status": "OK",
@@ -848,12 +847,12 @@ def test_get_metadata_harvard_dataverse():
     }
 
     # failed calls
-    respx.get(
+    httpx2_mock.get(
         "http://test/ok/datasets/:persistentId/?persistentId=doi:10.7910/DVN/5B8YM8"
-    ).mock(return_value=httpx.Response(status_code=200, content=dataset_json_response))
+    ).mock(return_value=httpx2.Response(status_code=200, content=dataset_json_response))
 
-    respx.get("http://test/ok/access/datafile/6297263/metadata/ddi").mock(
-        return_value=httpx.Response(status_code=200, content=file_ddi_response)
+    httpx2_mock.get("http://test/ok/access/datafile/6297263/metadata/ddi").mock(
+        return_value=httpx2.Response(status_code=200, content=file_ddi_response)
     )
 
     assert get_metadata("havard_dataverse", "http://test/ok", filters=None) == {}
@@ -876,17 +875,17 @@ def test_get_metadata_harvard_dataverse():
         == {}
     )
 
-    respx.get(
+    httpx2_mock.get(
         "http://test/ok/datasets/:persistentId/?persistentId=doi:10.7910/DVN/5B8YM8"
         "http://test/ok/datasets/:persistentId/?persistentId=doi:10.7910/DVN/5B8YM8"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200, json=json.loads(dataset_json_response)
         )
     )
 
-    respx.get("http://test/ok/access/datafile/6297263/metadata/ddi").mock(
-        return_value=httpx.Response(status_code=200, text=file_ddi_response)
+    httpx2_mock.get("http://test/ok/access/datafile/6297263/metadata/ddi").mock(
+        return_value=httpx2.Response(status_code=200, text=file_ddi_response)
     )
 
     # valid call
@@ -901,12 +900,14 @@ def test_get_metadata_harvard_dataverse():
     )
 
     # valid single variable call
-    respx.get(
+    httpx2_mock.get(
         "http://test/single_variable/datasets/:persistentId/?persistentId=doi:10.7910/DVN/5B8YM8"
-    ).mock(return_value=httpx.Response(status_code=200, content=dataset_json_response))
+    ).mock(return_value=httpx2.Response(status_code=200, content=dataset_json_response))
 
-    respx.get("http://test/single_variable/access/datafile/6297263/metadata/ddi").mock(
-        return_value=httpx.Response(
+    httpx2_mock.get(
+        "http://test/single_variable/access/datafile/6297263/metadata/ddi"
+    ).mock(
+        return_value=httpx2.Response(
             status_code=200, content=file_single_variable_ddi_response
         )
     )
@@ -922,9 +923,9 @@ def test_get_metadata_harvard_dataverse():
     )
 
     # invalid responses
-    respx.get(
+    httpx2_mock.get(
         "http://test/invalid_dataset_response/datasets/:persistentId/?persistentId=doi:10.7910/DVN/5B8YM8"
-    ).mock(return_value=httpx.Response(status_code=200, json={"status": "ok"}))
+    ).mock(return_value=httpx2.Response(status_code=200, json={"status": "ok"}))
 
     assert (
         get_metadata(
@@ -936,9 +937,9 @@ def test_get_metadata_harvard_dataverse():
         == {}
     )
 
-    respx.get(
+    httpx2_mock.get(
         "http://test/err404/datasets/:persistentId/?persistentId=doi:10.7910/DVN/5B8YM8"
-    ).mock(return_value=httpx.Response(status_code=404, json={}))
+    ).mock(return_value=httpx2.Response(status_code=404, json={}))
 
     assert (
         get_metadata(
@@ -951,10 +952,10 @@ def test_get_metadata_harvard_dataverse():
     )
 
     # Incorrect keys expected in adapter class
-    respx.get(
+    httpx2_mock.get(
         "http://test/different_keys/datasets/:persistentId/?persistentId=doi:10.7910/DVN/5B8YM8"
     ).mock(
-        return_value=httpx.Response(
+        return_value=httpx2.Response(
             status_code=200, json=dataset_json_different_keys_response
         )
     )
@@ -974,9 +975,9 @@ def test_get_metadata_harvard_dataverse():
 
         HarvardDataverse.getRemoteDataAsJson.retry.wait = wait_none()
 
-        respx.get(
+        httpx2_mock.get(
             "http://test/timeouterror/datasets/:persistentId/?persistentId=doi:10.7910/DVN/5B8YM8"
-        ).mock(side_effect=httpx.TimeoutException)
+        ).mock(side_effect=httpx2.TimeoutException)
 
         get_metadata(
             "harvard_dataverse",
